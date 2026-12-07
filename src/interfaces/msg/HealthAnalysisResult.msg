@@ -1,0 +1,10 @@
+string type
+string status
+int32 level
+string description
+bool needs_attention
+string[] advice
+string metrics_json
+string followup_task_title
+string followup_task_category
+string followup_task_due_date

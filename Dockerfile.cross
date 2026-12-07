@@ -1,0 +1,41 @@
+# 交叉编译镜像 (x86_64 宿主 -> aarch64 / Jetson Orin)
+# 仅安装交叉工具链与构建系统; aarch64 ROS2 + JetPack 的 sysroot 在运行时挂载进来。
+#
+# 构建镜像:
+#   docker build -t med-agent-cross -f Dockerfile.cross .
+#
+# 运行 (把 Orin 导出的 sysroot 与本项目挂载进容器):
+#   docker run --rm -it \
+#     -v "$PWD":/ws \
+#     -v /path/to/orin-sysroot:/sysroot:ro \
+#     med-agent-cross \
+#     bash -c "cd /ws && ROS2_SYSROOT=/sysroot ./scripts/cross_compile_aarch64.sh"
+#
+# 说明: 容器内已是 Linux x86_64, aarch64 工具链可原生运行;
+#       sysroot 来自你的 Jetson Orin (含 /opt/ros/humble 与 JetPack 库), 不在镜像内分发。
+
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        cmake \
+        git \
+        python3 \
+        python3-pip \
+        python3-venv \
+        gcc-aarch64-linux-gnu \
+        g++-aarch64-linux-gnu \
+        pkg-config \
+        qemu-user-static \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# ROS2 构建工具 colcon (pip 安装, 避免引入主机 x86 ROS2)
+RUN python3 -m pip install --no-cache-dir colcon-common-extensions
+
+# 便于调试 aarch64 二进制 (可选)
+RUN update-binfmts --enable qemu-aarch64 2>/dev/null || true
+
+WORKDIR /ws

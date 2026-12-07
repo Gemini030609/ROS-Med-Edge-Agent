@@ -1,0 +1,16 @@
+[Unit]
+Description=Med-Agent llama-server
+After=network.target
+
+[Service]
+Type=simple
+User=jetson
+WorkingDirectory=/home/jetson/Desktop/med-agent_ws
+EnvironmentFile=-/etc/default/med-agent
+Environment=LD_LIBRARY_PATH=/home/jetson/Desktop/llama.cpp-master-new/build/bin
+ExecStart=/home/jetson/Desktop/med-agent_ws/scripts/start_llama_server.sh --foreground
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

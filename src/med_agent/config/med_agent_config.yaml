@@ -1,0 +1,192 @@
+# Edge Agent defaults for Jetson Orin (unified memory ≈ VRAM).
+# Prefer offline IQ2/Q4 local models; keep RAG/history small; avoid loading
+# mmproj unless vision is explicitly enabled (see start_llama_server.sh).
+#
+# Architecture: cerebellum (Agent runtime / fast+slow loop) + cerebrum (local|cloud LLM).
+# enable_cloud_routing: cerebellum may dispatch complex/sanitized turns to cloud cerebrum.
+
+asr_node:
+  ros__parameters:
+    VAD_MODE: 3
+    sample_rate: 16000
+    frame_duration_ms: 30
+    silence_duration_sec: 1.0
+    use_online_asr: false
+    mic_index: -1
+    language: "zh"
+    asr_backend: "vosk"
+    noise_suppression_enabled: true
+    noise_suppression_level: 1
+    followup_window_sec: 8.0
+    barge_in_decision_timeout_sec: 8.0
+    vosk_model_path: ""
+    enabled: false
+
+agent_node:
+  ros__parameters:
+    language: "zh"
+    rag_enabled: true
+    rag_top_k: 2
+    long_memory_enabled: true
+    health_advisor_enabled: false
+    max_history_turns: 6
+    stream_enabled: true
+    cascade_enabled: true
+    prefer_offline: true
+    enable_cloud_routing: true
+    privacy_generalize_vitals: true
+    llm_mode: "offline"
+    skin_followup_days_low: 14
+    skin_followup_days_medium: 7
+    skin_followup_days_high: 3
+    power_l2_enabled: true
+    # Keep this a floating-point ROS parameter to match AgentNode's declaration.
+    power_deep_idle_sec: 600.0
+    power_stop_llama: true
+    power_cloud_first: true
+    llama_host: "127.0.0.1"
+    llama_port: 9099
+    offline:
+      platform: "llama_server"
+      host: "http://127.0.0.1:9099"
+      model: "Qwen3.5-4B-UD-Q4_K_XL"
+      model_path: ""
+    online:
+      platform: "deepseek"
+      providers:
+        xiaomi_mimo:
+          api_key: ""
+          base_url: "https://api.xiaomimimo.com/v1"
+          model: "mimo-v2-flash"
+        deepseek:
+          api_key: ""
+          base_url: "https://api.deepseek.com/v1"
+          model: "deepseek-chat"
+    edge:
+      prefer_offline: true
+      default_model_tier: "local_small"
+      vram_safe: true
+      offline_latency_ms: 1000
+      model_paths:
+        local_tiny: ""
+        local_small: ""
+      levels:
+        critical:
+          model_tier: "local_tiny"
+          streaming_mode: false
+          rag_top_k: 1
+          graph_enabled: false
+          graph_multi_hop: false
+          tts_sample_rate: 16000
+          max_history_turns: 2
+          max_tokens: 256
+        high:
+          model_tier: "local_tiny"
+          streaming_mode: false
+          rag_top_k: 2
+          graph_enabled: true
+          graph_multi_hop: false
+          tts_sample_rate: 16000
+          max_history_turns: 4
+          max_tokens: 384
+        medium:
+          model_tier: "local_small"
+          streaming_mode: true
+          rag_top_k: 2
+          graph_enabled: true
+          graph_multi_hop: false
+          tts_sample_rate: 22050
+          max_history_turns: 6
+          max_tokens: 512
+        normal:
+          model_tier: "local_small"
+          streaming_mode: true
+          rag_top_k: 3
+          graph_enabled: true
+          graph_multi_hop: false
+          tts_sample_rate: 22050
+          max_history_turns: 8
+          max_tokens: 512
+
+# Legacy direct pipe (kept for debug). Production launch uses agent_node.
+llm_node:
+  ros__parameters:
+    language: "zh"
+    rag_enabled: true
+    rag_top_k: 2
+    long_memory_enabled: false
+    health_advisor_enabled: false
+    memory_top_k: 2
+    memory_root: ""
+    max_history_turns: 6
+    auto_followup_enabled: false
+    followup_default_days: 1
+    reminder_list_limit: 10
+    stream_enabled: true
+    llm_mode: "offline"
+    offline:
+      platform: "llama_server"
+      host: "http://127.0.0.1:9099"
+      model: "Qwen3.5-4B-UD-Q4_K_XL"
+      model_path: ""
+    online:
+      platform: "deepseek"
+      providers:
+        xiaomi_mimo:
+          api_key: ""
+          base_url: "https://api.xiaomimimo.com/v1"
+          model: "mimo-v2-flash"
+        deepseek:
+          api_key: ""
+          base_url: "https://api.deepseek.com/v1"
+          model: "deepseek-chat"
+    edge:
+      prefer_offline: true
+      default_model_tier: "local_small"
+      vram_safe: true
+      model_paths:
+        local_tiny: ""
+        local_small: ""
+
+tts_node:
+  ros__parameters:
+    language: "zh"
+    use_online_tts: false
+    enabled: false
+
+image_capture_node:
+  ros__parameters:
+    camera_device: 0
+    capture_width: 640
+    capture_height: 480
+    capture_count: 2
+    jpeg_quality: 75
+    min_brightness: 25.0
+    max_dark_fraction: 0.9
+    min_sharpness: 10.0
+    output_dir: "/tmp/skin_captures"
+
+vision_bridge_node:
+  ros__parameters:
+    listen_asr: false
+    ocr_rag_enabled: false
+    llm_host: "http://127.0.0.1:9099"
+    llm_model: "medgemma-vision"
+    llm_endpoint: "/v1/chat/completions"
+    llm_timeout: 90.0
+    skin_db_path: ""
+    history_retrieval_days: 90
+    history_retrieval_k: 2
+    max_tokens: 384
+    temperature: 0.0
+
+web_ui_node:
+  ros__parameters:
+    web_ui_host: "127.0.0.1"
+    web_ui_port: 8080
+    private_scene: "home"
+    web_ui_password: ""
+    web_ui_ip_whitelist: []
+    camera_device: 0
+    camera_width: 640
+    camera_height: 480

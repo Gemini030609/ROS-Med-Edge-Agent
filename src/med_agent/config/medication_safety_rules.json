@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "description": "结构化药品安全规则：剂量上限、禁忌、相互作用、类别重复、特殊人群。零训练，供 MedicationSafetyGuard 确定性加载。",
+  "drugs": {
+    "氨氯地平": {
+      "aliases": ["络活喜", "Amlodipine"],
+      "category": "CCB",
+      "max_single_dose_mg": 10,
+      "max_daily_dose_mg": 10,
+      "min_interval_hours": 24,
+      "contraindicated_conditions": ["严重低血压"],
+      "interactions": [
+        {"with_drug": "辛伐他汀", "risk": "增加横纹肌溶解风险", "severity": "medium"}
+      ]
+    },
+    "缬沙坦": {
+      "aliases": ["代文", "Valsartan"],
+      "category": "ARB",
+      "max_single_dose_mg": 320,
+      "max_daily_dose_mg": 320,
+      "min_interval_hours": 24,
+      "contraindicated_conditions": ["双侧肾动脉狭窄", "高钾血症"],
+      "contraindicated_pregnant": true,
+      "interactions": [
+        {"with_drug": "螺内酯", "risk": "保钾叠加导致高钾血症", "severity": "high"},
+        {"with_drug": "布洛芬", "risk": "降压效果减弱、肾损伤风险增加", "severity": "high"},
+        {"with_drug": "氢氯噻嗪", "risk": "需监测血钾与肾功能", "severity": "low"}
+      ]
+    },
+    "美托洛尔": {
+      "aliases": ["倍他乐克", "Metoprolol"],
+      "category": "BetaBlocker",
+      "max_single_dose_mg": 100,
+      "max_daily_dose_mg": 200,
+      "min_interval_hours": 12,
+      "contraindicated_conditions": ["心动过缓", "房室传导阻滞", "哮喘", "慢性阻塞性肺疾病"],
+      "interactions": [
+        {"with_drug": "胰岛素", "risk": "掩盖低血糖的心悸、手抖症状", "severity": "high"},
+        {"with_drug": "维拉帕米", "risk": "心动过缓、房室传导阻滞", "severity": "high"}
+      ]
+    },
+    "二甲双胍": {
+      "aliases": ["格华止", "Metformin"],
+      "category": "Biguanide",
+      "max_single_dose_mg": 1000,
+      "max_daily_dose_mg": 2000,
+      "min_interval_hours": 8,
+      "contraindicated_conditions": ["肾功能不全", "严重心力衰竭", "代谢性酸中毒"],
+      "interactions": [
+        {"with_drug": "含碘造影剂", "risk": "急性肾损伤并诱发乳酸酸中毒，需暂停48-72小时", "severity": "high"},
+        {"with_drug": "酒精", "risk": "严重低血糖与乳酸酸中毒", "severity": "high"}
+      ]
+    },
+    "阿托伐他汀": {
+      "aliases": ["立普妥", "Atorvastatin"],
+      "category": "Statin",
+      "max_single_dose_mg": 80,
+      "max_daily_dose_mg": 80,
+      "min_interval_hours": 24,
+      "contraindicated_conditions": ["活动性肝病", "转氨酶持续升高"],
+      "interactions": [
+        {"with_drug": "克拉霉素", "risk": "血药浓度升高、横纹肌溶解风险", "severity": "high"},
+        {"with_drug": "红霉素", "risk": "横纹肌溶解风险", "severity": "medium"}
+      ]
+    },
+    "布洛芬": {
+      "aliases": ["芬必得", "Ibuprofen"],
+      "category": "NSAID",
+      "max_single_dose_mg": 400,
+      "max_daily_dose_mg": 1200,
+      "min_interval_hours": 6,
+      "contraindicated_conditions": ["胃溃疡", "消化道出血", "肾功能不全", "心力衰竭"],
+      "contraindicated_pregnant": true,
+      "interactions": [
+        {"with_drug": "阿司匹林", "risk": "胃肠道出血风险加倍", "severity": "high"},
+        {"with_drug": "缬沙坦", "risk": "降压效果减弱、急性肾损伤", "severity": "high"},
+        {"with_drug": "氢氯噻嗪", "risk": "利尿效果减弱、肾功能损害", "severity": "high"},
+        {"with_drug": "华法林", "risk": "胃肠道出血并影响INR", "severity": "high"}
+      ]
+    },
+    "对乙酰氨基酚": {
+      "aliases": ["扑热息痛", "泰诺", "Paracetamol"],
+      "category": "AnilineAnalgesic",
+      "max_single_dose_mg": 1000,
+      "max_daily_dose_mg": 2000,
+      "min_interval_hours": 4,
+      "contraindicated_conditions": ["严重肝功能不全"],
+      "interactions": [
+        {"with_drug": "酒精", "risk": "肝毒性显著增加", "severity": "high"}
+      ]
+    },
+    "硝酸甘油": {
+      "aliases": ["Nitroglycerin"],
+      "category": "Nitrate",
+      "max_single_dose_mg": 0.5,
+      "max_daily_dose_mg": 1.5,
+      "min_interval_hours": 0.083,
+      "contraindicated_conditions": ["低血压", "肥厚型梗阻性心肌病"],
+      "interactions": [
+        {"with_drug": "西地那非", "risk": "严重低血压、循环衰竭", "severity": "high"},
+        {"with_drug": "他达拉非", "risk": "严重低血压", "severity": "high"}
+      ]
+    }
+  },
+  "category_duplicate_groups": [
+    {"category": "NSAID", "risk": "同类非甾体抗炎药重复使用，副作用叠加"},
+    {"category": "CCB", "risk": "同类钙通道阻滞剂重复用药"},
+    {"category": "ARB", "risk": "同类血管紧张素受体拮抗剂重复用药"},
+    {"category": "Statin", "risk": "同类他汀重复使用，增加肌病与肝损伤风险"}
+  ],
+  "allergy_keyword_map": {
+    "布洛芬": ["布洛芬", "NSAID", "非甾体"],
+    "阿司匹林": ["阿司匹林", "水杨酸", "NSAID"],
+    "青霉素": ["青霉素", "β内酰胺"],
+    "二甲双胍": ["二甲双胍", "双胍"]
+  }
+}

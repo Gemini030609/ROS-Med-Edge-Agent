@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Med-Agent 端侧健康智能体</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #16213e, #0f3460);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #2d3436;
+            gap: 12px;
+        }
+
+        .header h1 { font-size: 20px; font-weight: 600; color: #fff; }
+
+        .header .status {
+            font-size: 13px; color: #81c784;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .header .status .dot {
+            width: 8px; height: 8px; background: #81c784;
+            border-radius: 50%; animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header-badges {
+            display: flex; align-items: center; gap: 10px;
+            flex-wrap: wrap; justify-content: flex-end;
+        }
+
+        .badge {
+            font-size: 12px; padding: 4px 10px; border-radius: 12px;
+            background: #2d3436; color: #bdbdbd;
+        }
+        .badge.local { background: rgba(129, 199, 132, 0.2); color: #81c784; }
+        .badge.cloud { background: rgba(100, 181, 246, 0.2); color: #64b5f6; }
+        .badge.weak { background: rgba(255, 183, 77, 0.2); color: #ffb74d; }
+        .badge.offline { background: rgba(229, 57, 53, 0.2); color: #e57373; }
+        .badge.ctrl-on { background: rgba(129, 199, 132, 0.25); color: #81c784; }
+        .badge.ctrl-off { background: rgba(255, 183, 77, 0.2); color: #ffb74d; }
+        .badge.ctrl-busy { background: rgba(229, 57, 53, 0.2); color: #e57373; }
+
+        .ctrl-bar {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .ctrl-bar button {
+            font-size: 12px; padding: 4px 10px; border-radius: 8px;
+            border: 1px solid #636e72; background: #2d3436; color: #e0e0e0; cursor: pointer;
+        }
+        .ctrl-bar button.primary { border-color: #81c784; color: #81c784; }
+        .tele-log {
+            font-size: 11px; color: #90a4ae; max-height: 90px; overflow-y: auto;
+            margin-top: 6px; line-height: 1.45;
+        }
+
+        .main-content { flex: 1; display: flex; overflow: hidden; }
+        .left-panel {
+            flex: 1; display: flex; flex-direction: column;
+            border-right: 1px solid #2d3436;
+        }
+        .right-panel {
+            width: 450px; display: flex; flex-direction: column; background: #16213e;
+        }
+        .panel-header {
+            padding: 12px 16px; background: rgba(0, 0, 0, 0.2);
+            font-size: 14px; font-weight: 600; border-bottom: 1px solid #2d3436;
+        }
+
+        .conversation-container {
+            flex: 1; overflow-y: auto; padding: 16px;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .conversation-container::-webkit-scrollbar { width: 6px; }
+        .conversation-container::-webkit-scrollbar-track { background: #2d3436; }
+        .conversation-container::-webkit-scrollbar-thumb {
+            background: #636e72; border-radius: 3px;
+        }
+
+        .message {
+            max-width: 80%; padding: 12px 16px; border-radius: 16px;
+            font-size: 14px; line-height: 1.5; word-wrap: break-word;
+        }
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white; border-bottom-right-radius: 4px;
+        }
+        .message.assistant {
+            align-self: flex-start; background: #2d3436; color: #e0e0e0;
+            border-bottom-left-radius: 4px;
+        }
+        .message.system {
+            align-self: center; background: rgba(255, 183, 77, 0.2);
+            color: #ffb74d; font-size: 12px; padding: 6px 12px; border-radius: 20px;
+        }
+
+        .typing-indicator {
+            align-self: flex-start; background: #2d3436; padding: 12px 16px;
+            border-radius: 16px; border-bottom-left-radius: 4px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .typing-indicator .dot {
+            width: 6px; height: 6px; background: #636e72; border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator .dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator .dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .input-area {
+            padding: 16px; background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid #2d3436;
+        }
+        .input-box { display: flex; gap: 12px; }
+        .input-box input {
+            flex: 1; padding: 12px 16px; background: #2d3436;
+            border: 1px solid #4a4a4a; border-radius: 24px; color: #e0e0e0;
+            font-size: 14px; outline: none;
+        }
+        .input-box input:focus { border-color: #667eea; }
+        .input-box button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white; border: none; border-radius: 24px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+        }
+
+        .camera-container { flex: 1; display: flex; flex-direction: column; padding: 16px; }
+        .camera-frame {
+            flex: 1; background: #0a0a0a; border-radius: 12px; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .camera-frame img { max-width: 100%; max-height: 100%; object-fit: cover; }
+        .camera-frame .placeholder { color: #636e72; font-size: 14px; text-align: center; }
+        .camera-controls { margin-top: 12px; display: flex; gap: 12px; }
+        .camera-controls button {
+            flex: 1; padding: 10px 16px; background: #2d3436;
+            border: 1px solid #4a4a4a; border-radius: 8px; color: #e0e0e0;
+            font-size: 13px; cursor: pointer;
+        }
+
+        .analysis-container { flex: 1; padding: 16px; overflow-y: auto; }
+        .analysis-card {
+            background: #2d3436; border-radius: 12px; padding: 16px; margin-bottom: 12px;
+        }
+        .analysis-card .title { font-size: 13px; color: #81c784; margin-bottom: 8px; font-weight: 600; }
+        .analysis-card .content { font-size: 13px; color: #bdbdbd; line-height: 1.6; }
+
+        .risk-level {
+            padding: 12px 16px; border-radius: 12px; margin-bottom: 12px;
+            font-size: 14px; font-weight: 600;
+        }
+        .risk-level.low { background: rgba(129, 199, 132, 0.2); color: #81c784; }
+        .risk-level.medium { background: rgba(255, 183, 77, 0.2); color: #ffb74d; }
+        .risk-level.high { background: rgba(229, 57, 53, 0.2); color: #e53935; }
+
+        .clear-btn {
+            margin: 0 16px 12px; padding: 8px 16px; background: #2d3436;
+            border: 1px solid #4a4a4a; border-radius: 6px; color: #9e9e9e;
+            font-size: 12px; cursor: pointer;
+        }
+        .turn-progress { padding: 8px 16px; color: #90caf9; font-size: 13px;
+            border-bottom: 1px solid #2d3436; min-height: 34px; }
+        .speech-controls { display: flex; gap: 8px; padding: 0 16px 12px; }
+        .speech-controls button, .preview-confirm {
+            padding: 8px 12px; border: 1px solid #607d8b; border-radius: 8px;
+            background: #26364d; color: #e0e0e0; cursor: pointer;
+        }
+        .speech-controls button:disabled, .preview-confirm:disabled {
+            opacity: .45; cursor: not-allowed;
+        }
+        .preview-review { padding: 10px 16px; color: #b0bec5; font-size: 12px; }
+        .preview-review img { width: 100%; max-height: 210px; object-fit: contain;
+            display: none; margin: 8px 0; border-radius: 8px; }
+
+        .edge-panel {
+            margin: 0 16px 12px; background: #2d3436; border-radius: 12px;
+            padding: 14px 16px; border: 1px solid #3d4446;
+        }
+        .edge-panel .edge-title {
+            font-size: 13px; font-weight: 600; color: #90caf9; margin-bottom: 10px;
+        }
+        .edge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .edge-metric { background: #1a1a2e; border-radius: 8px; padding: 8px 10px; }
+        .edge-metric .label { font-size: 11px; color: #9e9e9e; margin-bottom: 4px; }
+        .edge-metric .value {
+            font-size: 13px; font-weight: 600; color: #e0e0e0; word-break: break-all;
+        }
+        .edge-metric .value.local { color: #81c784; }
+        .edge-metric .value.cloud { color: #64b5f6; }
+        .edge-metric .value.warn { color: #ffb74d; }
+        .edge-metric .value.danger { color: #e57373; }
+        .edge-reason {
+            margin-top: 8px; font-size: 12px; color: #bdbdbd; line-height: 1.45;
+            background: #1a1a2e; border-radius: 8px; padding: 8px 10px;
+        }
+        .route-log {
+            margin-top: 8px; max-height: 90px; overflow-y: auto;
+            font-size: 11px; color: #9e9e9e;
+        }
+        .route-log div { padding: 3px 0; border-bottom: 1px solid #3d4446; }
+
+        .sources-panel {
+            margin: 0 16px 16px; background: #2d3436; border-radius: 12px;
+            padding: 16px; display: none;
+        }
+        .sources-panel.show { display: block; }
+        .sources-panel .title {
+            font-size: 13px; color: #667eea; margin-bottom: 12px; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .source-item {
+            background: #1a1a2e; border-radius: 8px; padding: 12px;
+            margin-bottom: 8px; border-left: 3px solid #667eea;
+        }
+        .source-item.graph { border-left-color: #4caf50; }
+        .source-item.document { border-left-color: #2196f3; }
+        .source-item.vector { border-left-color: #ff9800; }
+        .source-item .type { font-size: 12px; color: #81c784; margin-bottom: 4px; }
+        .source-item .content { font-size: 13px; color: #bdbdbd; line-height: 1.5; }
+
+        .confidence-indicator {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 12px; padding: 2px 8px; border-radius: 12px; margin-left: 8px;
+        }
+        .confidence-indicator.high { background: rgba(129, 199, 132, 0.2); color: #81c784; }
+        .confidence-indicator.medium { background: rgba(255, 183, 77, 0.2); color: #ffb74d; }
+        .confidence-indicator.low { background: rgba(229, 57, 53, 0.2); color: #e53935; }
+
+        @media (max-width: 900px) {
+            .main-content { flex-direction: column; overflow: auto; }
+            .left-panel { min-height: 55vh; }
+            .right-panel { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Med-Agent 端侧健康智能体</h1>
+        <div class="header-badges">
+            <span class="badge ctrl-off" id="badge-ctrl">控制: —</span>
+            <span class="badge" id="badge-phase">会话: idle</span>
+            <span class="badge" id="badge-route">路由: —</span>
+            <span class="badge" id="badge-net">网络: —</span>
+            <div class="status"><span class="dot"></span><span>在线</span></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="left-panel">
+            <div class="panel-header">对话记录</div>
+            <div class="turn-progress" id="turn-progress" role="status" aria-live="polite">等待提问</div>
+            <div class="conversation-container" id="conversation">
+                <div class="message system">欢迎使用 Med-Agent。简单指令本地执行，复杂推理可脱敏后上云。</div>
+            </div>
+            <div class="input-area">
+                <div class="input-box">
+                    <input type="text" id="message-input" placeholder="输入您的问题..."
+                        onkeydown="if(event.key === 'Enter') sendMessage()">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+            <button class="clear-btn" onclick="clearHistory()">清空对话</button>
+            <div class="speech-controls">
+                <button id="btn-mic-mute" onclick="toggleMicrophoneMute()" disabled>关闭麦克风</button>
+                <label for="tts-volume">播报音量 <span id="tts-volume-value">100%</span></label>
+                <input id="tts-volume" type="range" min="0" max="100" step="5" value="100" disabled
+                       oninput="document.getElementById('tts-volume-value').textContent = this.value + '%'"
+                       onchange="setTtsVolume(this.value)">
+                <button id="btn-stop-speech" onclick="stopSpeech()" disabled>停止朗读</button>
+                <button id="btn-continue-speech" onclick="continueSpeech()" disabled>继续朗读详情</button>
+            </div>
+
+            <div class="edge-panel" id="edge-panel">
+                <div class="edge-title">端侧 Agent 状态</div>
+                <div class="edge-grid">
+                    <div class="edge-metric">
+                        <div class="label">小脑 / 大脑</div>
+                        <div class="value" id="m-brain">编排 / —</div>
+                    </div>
+                    <div class="edge-metric">
+                        <div class="label">执行目标</div>
+                        <div class="value" id="m-target">local</div>
+                    </div>
+                    <div class="edge-metric">
+                        <div class="label">复杂度 / 隐私</div>
+                        <div class="value" id="m-complexity">—</div>
+                    </div>
+                    <div class="edge-metric">
+                        <div class="label">网络质量</div>
+                        <div class="value" id="m-net">—</div>
+                    </div>
+                    <div class="edge-metric">
+                        <div class="label">资源 / 可用内存</div>
+                        <div class="value" id="m-res">—</div>
+                    </div>
+                    <div class="edge-metric">
+                        <div class="label" title="检索来源的启发式评分，不代表医学正确率">检索评分</div>
+                        <div class="value" id="m-conf">—</div>
+                    </div>
+                    <div class="edge-metric">
+                        <div class="label">状态同步</div>
+                        <div class="value" id="m-sync">空闲</div>
+                    </div>
+                </div>
+                <div class="edge-reason" id="m-reason">等待路由决策…</div>
+                <div class="ctrl-bar">
+                    <button class="primary" id="btn-acquire" onclick="acquireControl()">获取控制权</button>
+                    <button id="btn-release" onclick="releaseControl()">释放</button>
+                    <span id="ctrl-hint" style="font-size:12px;color:#90a4ae;">发送/拍照需持有控制权</span>
+                </div>
+                <div class="route-log" id="route-log"></div>
+                <div class="tele-log" id="tele-log"></div>
+            </div>
+
+            <div class="sources-panel" id="sources-panel">
+                <div class="title">知识来源
+                    <span class="confidence-indicator high" id="confidence-indicator">高置信度</span>
+                    <span id="retrieval-status" aria-live="polite"></span>
+                </div>
+                <div id="sources-list"></div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="panel-header">摄像头画面</div>
+            <div class="camera-container">
+                <div class="camera-frame" id="camera-frame">
+                    <div class="placeholder">摄像头加载中...</div>
+                </div>
+                <div class="camera-controls">
+                    <button onclick="previewImage('面部')">预拍面部</button>
+                    <button onclick="previewImage('手臂')">预拍手臂</button>
+                    <button onclick="previewImage('腿部')">预拍腿部</button>
+                </div>
+                <div class="preview-review">
+                    <div id="preview-hint">先预拍并确认皮肤区域、光线和清晰度。</div>
+                    <img id="preview-image" alt="本地预拍画面">
+                    <button class="preview-confirm" id="btn-confirm-capture"
+                        onclick="confirmCapture()" disabled>确认拍摄并分析</button>
+                </div>
+            </div>
+            <div class="panel-header">分析结果</div>
+            <div class="analysis-container" id="analysis-container">
+                <div class="analysis-card">
+                    <div class="title">等待检测...</div>
+                    <div class="content">请点击上方按钮拍摄并分析皮肤状况</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        const conversation = document.getElementById('conversation');
+        const messageInput = document.getElementById('message-input');
+        const cameraFrame = document.getElementById('camera-frame');
+        const analysisContainer = document.getElementById('analysis-container');
+        const sourcesPanel = document.getElementById('sources-panel');
+        const sourcesList = document.getElementById('sources-list');
+        const confidenceIndicator = document.getElementById('confidence-indicator');
+        const retrievalStatus = document.getElementById('retrieval-status');
+        const displayedMessages = new Set();
+        let currentStreamMessage = null;
+        let finishedStreamMessage = null;
+        let skipStreamUntilEnd = false;
+        let typingIndicator = null;
+        const routeLog = [];
+        let controlClientId = localStorage.getItem('med_agent_control_id') || '';
+        let hasControl = false;
+        let microphoneMuted = false;
+        let phaseStartedAt = 0;
+        let currentPhase = 'idle';
+        let awaitingPlayback = false;
+        let previewBodyPart = '';
+
+        function setProgress(phase) {
+            if (phase === 'idle' && awaitingPlayback) return;
+            if (phase !== currentPhase) {
+                currentPhase = phase;
+                phaseStartedAt = (phase === 'idle' ? 0 : Date.now());
+            }
+            updateProgressText();
+        }
+
+        function updateProgressText() {
+            if (currentPhase === 'interrupted' || currentPhase === 'processing') {
+                document.getElementById('turn-progress').textContent =
+                    currentPhase === 'interrupted' ? '已打断，正在处理新问题' : '正在处理语音';
+                return;
+            }
+            if (currentPhase === 'followup' || currentPhase === 'muted' || currentPhase === 'mic_error') {
+                document.getElementById('turn-progress').textContent = {
+                    followup: '可以直接追问', muted: '麦克风已关闭',
+                    mic_error: '麦克风打开失败'
+                }[currentPhase];
+                return;
+            }
+            const labels = {
+                idle: '等待提问', listening: '已收到输入', thinking: '正在检索和准备回答',
+                retrieved: '检索完成，正在生成回答', speaking: '正在合成和播放语音',
+                preview: '正在取得预拍画面', capture: '正在拍摄',
+                analyzing: '正在分析图片', error: '处理失败，请重试', stopped: '朗读已停止'
+            };
+            const elapsed = phaseStartedAt ? Math.floor((Date.now() - phaseStartedAt) / 1000) : 0;
+            document.getElementById('turn-progress').textContent =
+                (labels[currentPhase] || labels.thinking) + (phaseStartedAt ? ' · 已等待 ' + elapsed + ' 秒' : '');
+        }
+        setInterval(updateProgressText, 1000);
+
+        function controlHeaders() {
+            const h = { 'Content-Type': 'application/json' };
+            if (controlClientId) h['X-Control-Client'] = controlClientId;
+            return h;
+        }
+
+        function controlBody(extra) {
+            const o = Object.assign({}, extra || {});
+            if (controlClientId) o.client_id = controlClientId;
+            return JSON.stringify(o);
+        }
+
+        function updateControlUI(st) {
+            if (!st) return;
+            hasControl = !!st.is_mine;
+            document.getElementById('btn-mic-mute').disabled = !hasControl;
+            document.getElementById('tts-volume').disabled = !hasControl;
+            const badge = document.getElementById('badge-ctrl');
+            if (st.is_mine) {
+                setBadge(badge, '控制: 本端 · ' + Math.round(st.remain_sec || 0) + 's', 'ctrl-on');
+                document.getElementById('ctrl-hint').textContent = '已持有控制权，可发送/拍照';
+            } else if (st.alive) {
+                setBadge(badge, '控制: 他人占用', 'ctrl-busy');
+                document.getElementById('ctrl-hint').textContent = '只读；可等租约过期后抢占';
+            } else {
+                setBadge(badge, '控制: 空闲', 'ctrl-off');
+                document.getElementById('ctrl-hint').textContent = '点击「获取控制权」后再发送';
+            }
+        }
+
+        function acquireControl() {
+            socket.emit('control_acquire', { client_id: controlClientId || null });
+        }
+
+        function releaseControl() {
+            socket.emit('control_release', { client_id: controlClientId || null });
+            hasControl = false;
+        }
+
+        function renderTelemetry(events) {
+            if (!events || !events.length) return;
+            const el = document.getElementById('tele-log');
+            el.replaceChildren();
+            events.slice().reverse().slice(0, 12).forEach(function (e) {
+                const bits = [e.t || '', e.kind || ''];
+                if (e.phase) bits.push(e.phase);
+                if (e.target) bits.push(e.target);
+                if (e.action) bits.push(e.action);
+                if (e.reason) bits.push(String(e.reason).slice(0, 40));
+                const row = document.createElement('div');
+                row.textContent = bits.join(' · ');
+                el.appendChild(row);
+            });
+        }
+
+        socket.on('control_result', function (r) {
+            if (r && r.ok && r.client_id) {
+                controlClientId = r.client_id;
+                localStorage.setItem('med_agent_control_id', controlClientId);
+                hasControl = true;
+            }
+            if (r && !r.ok && r.reason === 'busy') {
+                addMessage('system', '控制权被占用（剩余 ' + (r.remain_sec || '?') + 's）');
+            }
+            updateControlUI({
+                is_mine: !!(r && r.ok),
+                alive: !!(r && (r.ok || r.reason === 'busy')),
+                remain_sec: (r && r.remain_sec) || 0
+            });
+        });
+        socket.on('control_status', function (st) {
+            if (controlClientId) st.is_mine = st.holder === controlClientId;
+            updateControlUI(st);
+        });
+        socket.on('telemetry', renderTelemetry);
+
+        setInterval(function () {
+            if (controlClientId && hasControl) {
+                socket.emit('control_renew', { client_id: controlClientId });
+            }
+        }, 12000);
+
+        // Auto-acquire once on load
+        setTimeout(acquireControl, 400);
+
+        // Register this browser as a platform device (scene from ?scene=)
+        (function registerWebDevice() {
+            const params = new URLSearchParams(location.search);
+            const scene = params.get('scene') || 'home';
+            let deviceId = localStorage.getItem('med_agent_web_device_id') || '';
+            let bindingToken = localStorage.getItem('med_agent_web_binding_token') || '';
+            let privateScene = '';
+            function registerDevice() {
+              fetch('/api/device/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    device_id: deviceId || undefined,
+                    binding_token: bindingToken || undefined,
+                    device_type: 'web',
+                    scene: scene,
+                    meta: { surface: 'browser' }
+                })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (data && data.device_id) {
+                    deviceId = data.device_id;
+                    bindingToken = data.binding_token;
+                    privateScene = data.private_scene || '';
+                    localStorage.setItem('med_agent_web_device_id', deviceId);
+                    localStorage.setItem('med_agent_web_binding_token', bindingToken);
+                    socket.emit('device_bind', { device_id: deviceId, binding_token: bindingToken });
+                }
+                if (data && data.profile && !data.profile.allow_input) {
+                    const input = document.getElementById('message-input');
+                    if (input) {
+                        input.disabled = true;
+                        input.placeholder = '当前场景禁止输入（只读）';
+                    }
+                }
+              }).catch(function () {});
+            }
+            socket.on('device_bound', function (binding) {
+                if (binding && binding.ok && binding.device_id === deviceId && scene === privateScene) {
+                    loadPrivateState(deviceId, bindingToken);
+                }
+            });
+            socket.on('connect', registerDevice);
+            if (socket.connected) registerDevice();
+            setInterval(function () {
+                if (!deviceId) return;
+                fetch('/api/device/heartbeat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ device_id: deviceId, binding_token: bindingToken })
+                }).catch(function () {});
+            }, 15000);
+            socket.on('ui_push', function (card) {
+                if (!card || card.kind === 'status' || card.type === 'ui_status') return;
+                if (card.kind === 'assistant' && card.body) {
+                    // already mirrored via new_message; keep for multi-device sync
+                }
+            });
+        })();
+
+        function generateId(type, text) {
+            return type + ':' + text.substring(0, 50) + ':' + Date.now();
+        }
+
+        function showTypingIndicator() {
+            if (typingIndicator) return;
+            typingIndicator = document.createElement('div');
+            typingIndicator.className = 'typing-indicator';
+            for (let i = 0; i < 3; i += 1) {
+                const dot = document.createElement('span');
+                dot.className = 'dot';
+                typingIndicator.appendChild(dot);
+            }
+            conversation.appendChild(typingIndicator);
+            conversation.scrollTop = conversation.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            if (typingIndicator) {
+                typingIndicator.remove();
+                typingIndicator = null;
+            }
+        }
+
+        function setBadge(el, text, cls) {
+            el.textContent = text;
+            el.className = 'badge' + (cls ? ' ' + cls : '');
+        }
+
+        function updateRouteUI(route) {
+            if (!route) return;
+            const target = route.target || 'local';
+            const net = route.network_quality || '—';
+            document.getElementById('m-target').textContent = target;
+            document.getElementById('m-target').className = 'value ' + (target === 'cloud' ? 'cloud' : 'local');
+            document.getElementById('m-complexity').textContent =
+                (route.complexity || '—') + ' / ' + (route.privacy_level || '—');
+            document.getElementById('m-net').textContent = net;
+            document.getElementById('m-net').className = 'value ' + (
+                net === 'offline' ? 'danger' : (net === 'weak' ? 'warn' : 'local')
+            );
+            document.getElementById('m-reason').textContent = route.reason || '—';
+            setBadge(document.getElementById('badge-route'),
+                '路由: ' + target, target === 'cloud' ? 'cloud' : 'local');
+            setBadge(document.getElementById('badge-net'),
+                '网络: ' + net,
+                (net === 'weak' || net === 'offline') ? net : '');
+
+            const line = target.toUpperCase() + ' · ' + (route.complexity || '') +
+                ' · 隐私' + (route.privacy_level || '') + ' · ' + (route.reason || '');
+            routeLog.unshift(line);
+            if (routeLog.length > 8) routeLog.pop();
+            const routeLogElement = document.getElementById('route-log');
+            routeLogElement.replaceChildren();
+            routeLog.forEach(function (entry) {
+                const row = document.createElement('div');
+                row.textContent = entry;
+                routeLogElement.appendChild(row);
+            });
+        }
+
+        function updateStatusUI(st) {
+            if (!st) return;
+            const net = st.network_quality || st.network_status || '—';
+            document.getElementById('m-net').textContent = net +
+                (st.latency_ms != null ? ' (' + Math.round(st.latency_ms) + 'ms)' : '');
+            const mem = st.memory_available_mb != null ? Math.round(st.memory_available_mb) + 'MB' : '—';
+            document.getElementById('m-res').textContent = (st.resource_level || '—') + ' / ' + mem;
+            const sync = st.state_sync || {};
+            if (sync.has_active_task) {
+                document.getElementById('m-sync').textContent =
+                    (sync.execution_target || '') + ' · ' + (sync.task_status || 'running') +
+                    (sync.lease_holder ? ' · lease:' + sync.lease_holder : '');
+                document.getElementById('m-sync').className = 'value warn';
+            } else {
+                const vc = sync.vector || {};
+                document.getElementById('m-sync').textContent =
+                    '空闲 · 历史' + (sync.conversation_turns || 0) + '轮' +
+                    (vc.edge != null ? ' · vc ' + vc.edge + '/' + (vc.cloud || 0) : '');
+                document.getElementById('m-sync').className = 'value';
+            }
+            if (st.cerebellum || st.cerebrum) {
+                const cbm = (st.cerebrum && st.cerebrum.active) ? st.cerebrum.active : '—';
+                document.getElementById('m-brain').textContent = '编排 / ' + cbm;
+                document.getElementById('m-brain').className =
+                    'value ' + (cbm === 'cloud' ? 'cloud' : 'local');
+            }
+            if (st.session_phase && !['followup', 'muted', 'mic_error', 'listening'].includes(currentPhase)) {
+                setBadge(document.getElementById('badge-phase'),
+                    '会话: ' + st.session_phase, '');
+                setProgress(st.session_phase);
+            }
+            if (st.telemetry) renderTelemetry(st.telemetry);
+            if (st.last_route) updateRouteUI(st.last_route);
+            setBadge(document.getElementById('badge-net'),
+                '网络: ' + net,
+                (net === 'weak' || net === 'offline') ? net : '');
+        }
+
+        socket.on('edge_route', updateRouteUI);
+        socket.on('edge_status', updateStatusUI);
+        socket.on('voice_interaction_state', function (state) {
+            if (!state || !state.phase) return;
+            microphoneMuted = !!state.microphone_muted;
+            document.getElementById('btn-mic-mute').textContent =
+                microphoneMuted ? '开启麦克风' : '关闭麦克风';
+            const labels = {
+                idle: '等待唤醒', listening: '正在听你说',
+                processing: '正在处理语音', interrupted: '已打断，正在处理新问题',
+                speaking: '继续播报',
+                followup: '可以直接追问', muted: '麦克风已关闭',
+                mic_error: '麦克风打开失败'
+            };
+            if (labels[state.phase]) {
+                if (['followup', 'muted', 'mic_error'].includes(state.phase)) {
+                    currentPhase = state.phase;
+                    phaseStartedAt = 0;
+                } else if (['listening', 'speaking', 'processing', 'interrupted'].includes(state.phase)) {
+                    currentPhase = state.phase;
+                    phaseStartedAt = Date.now();
+                } else if (state.phase === 'idle' &&
+                           ['followup', 'muted', 'mic_error'].includes(currentPhase)) {
+                    currentPhase = 'idle';
+                    phaseStartedAt = 0;
+                }
+                document.getElementById('turn-progress').textContent = labels[state.phase];
+            }
+        });
+        socket.on('tts_volume_state', function (state) {
+            if (!state || !Number.isInteger(state.percent)) return;
+            document.getElementById('tts-volume').value = state.percent;
+            document.getElementById('tts-volume-value').textContent = state.percent + '%';
+        });
+
+        socket.on('new_message', function (data) {
+            hideTypingIndicator();
+            const msgId = generateId(data.type, data.text);
+            if (data.type === 'user') skipStreamUntilEnd = false;
+            if (data.type === 'user') setProgress('thinking');
+            if (data.type === 'assistant' && (currentStreamMessage || finishedStreamMessage)) {
+                const message = currentStreamMessage || finishedStreamMessage;
+                message.textContent = data.text;
+                currentStreamMessage = null;
+                finishedStreamMessage = null;
+                displayedMessages.add(msgId);
+                conversation.scrollTop = conversation.scrollHeight;
+                return;
+            }
+            if (!displayedMessages.has(msgId)) {
+                displayedMessages.add(msgId);
+                addMessage(data.type, data.text);
+            }
+            if (data.type === 'user') showTypingIndicator();
+            if (data.type === 'assistant') skipStreamUntilEnd = true;
+        });
+
+        socket.on('stream_chunk', function (data) {
+            if (skipStreamUntilEnd) return;
+            awaitingPlayback = true;
+            document.getElementById('btn-stop-speech').disabled = false;
+            setProgress('speaking');
+            hideTypingIndicator();
+            if (!currentStreamMessage) {
+                currentStreamMessage = document.createElement('div');
+                currentStreamMessage.className = 'message assistant';
+                currentStreamMessage.textContent = '';
+                conversation.appendChild(currentStreamMessage);
+            }
+            currentStreamMessage.textContent += data.text;
+            conversation.scrollTop = conversation.scrollHeight;
+        });
+
+        socket.on('stream_end', function () {
+            hideTypingIndicator();
+            skipStreamUntilEnd = false;
+            if (currentStreamMessage) {
+                finishedStreamMessage = currentStreamMessage;
+                currentStreamMessage = null;
+            }
+        });
+
+        socket.on('sources', function (data) {
+            if (data.phase === 'retrieved') setProgress('retrieved');
+            sourcesList.replaceChildren();
+            if (retrievalStatus) {
+                retrievalStatus.textContent = data.phase === 'retrieved'
+                    ? '检索完成，正在组织回答…'
+                    : (data.phase === 'complete' ? '回答已生成' : '');
+            }
+            if (data.route) updateRouteUI(data.route);
+            if (data.execution_target) {
+                document.getElementById('m-target').textContent = data.execution_target;
+                document.getElementById('m-target').className =
+                    'value ' + (data.execution_target === 'cloud' ? 'cloud' : 'local');
+            }
+            if (data.confidence) {
+                const labels = { high: '高置信度', medium: '中等置信度', low: '低置信度' };
+                let t = labels[data.confidence] || data.confidence;
+                if (data.confidence_score != null) t += ' (' + Number(data.confidence_score).toFixed(3) + ')';
+                if (data.gated) t += ' · 已门控';
+                document.getElementById('m-conf').textContent = t;
+                document.getElementById('m-conf').className = 'value ' + (
+                    data.confidence === 'low' ? 'danger' :
+                        data.confidence === 'medium' ? 'warn' : 'local'
+                );
+                confidenceIndicator.className = 'confidence-indicator ' + data.confidence;
+                confidenceIndicator.textContent = t;
+            }
+            if (data.sources && data.sources.length > 0) {
+                sourcesPanel.classList.add('show');
+                data.sources.forEach(function (source) {
+                    const item = document.createElement('div');
+                    let typeLabel = 'RAG文档';
+                    let typeClass = 'document';
+                    if (source.type === 'graph') { typeLabel = '知识图谱'; typeClass = 'graph'; }
+                    else if (source.type === 'vector') { typeLabel = '向量检索'; typeClass = 'vector'; }
+                    const content = source.content || source.filename || source.category || JSON.stringify(source);
+                    item.className = 'source-item ' + typeClass;
+                    const type = document.createElement('div');
+                    type.className = 'type';
+                    type.textContent = typeLabel;
+                    const body = document.createElement('div');
+                    body.className = 'content';
+                    body.textContent = content;
+                    item.append(type, body);
+                    sourcesList.appendChild(item);
+                });
+            } else if (data.confidence) {
+                sourcesPanel.classList.add('show');
+            } else {
+                sourcesPanel.classList.remove('show');
+            }
+        });
+
+        socket.on('camera_frame', function (data) {
+            if (data.image && /^[A-Za-z0-9+/]+={0,2}$/.test(data.image) && data.image.length <= 14000000) {
+                const image = document.createElement('img');
+                image.alt = 'Camera';
+                image.src = 'data:image/jpeg;base64,' + data.image;
+                cameraFrame.replaceChildren(image);
+            } else {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'placeholder';
+                placeholder.textContent = '摄像头未连接（请在 Jetson 设备上使用）';
+                cameraFrame.replaceChildren(placeholder);
+            }
+        });
+
+        socket.on('analysis_result', displayAnalysis);
+        socket.on('capture_preview', function (data) {
+            const hint = document.getElementById('preview-hint');
+            const image = document.getElementById('preview-image');
+            const confirm = document.getElementById('btn-confirm-capture');
+            if (data.status !== 'ok' || !data.image ||
+                    !/^[A-Za-z0-9+/]+={0,2}$/.test(data.image) || data.image.length > 14000000) {
+                hint.textContent = data.message || '预拍失败，请重试。';
+                image.style.display = 'none';
+                confirm.disabled = true;
+                setProgress('error');
+                return;
+            }
+            previewBodyPart = data.body_part || '面部';
+            image.src = 'data:image/jpeg;base64,' + data.image;
+            image.style.display = 'block';
+            hint.textContent = data.hint || '请确认画面。';
+            confirm.disabled = !data.usable;
+            setProgress('idle');
+        });
+        socket.on('speech_detail_available', function (data) {
+            document.getElementById('btn-continue-speech').disabled = !data.available;
+        });
+        socket.on('speech_state', function (data) {
+            awaitingPlayback = false;
+            document.getElementById('btn-stop-speech').disabled = true;
+            setProgress(data.status === 'stopped' ? 'stopped' : 'idle');
+        });
+        socket.on('clear_history', function () {
+            resetConversation();
+            if (retrievalStatus) retrievalStatus.textContent = '';
+            displayedMessages.clear();
+            currentStreamMessage = null;
+            finishedStreamMessage = null;
+            skipStreamUntilEnd = false;
+        });
+        socket.on('capture_result', function (data) {
+            if (data.status === 'ok') setProgress('analyzing');
+            else {
+                document.getElementById('preview-hint').textContent = data.message || '拍摄失败，请重试。';
+                setProgress('error');
+            }
+        });
+        socket.on('tts_update', function (data) {
+            awaitingPlayback = true;
+            document.getElementById('btn-stop-speech').disabled = false;
+            const msgId = generateId('system', data.text);
+            if (!displayedMessages.has(msgId)) {
+                displayedMessages.add(msgId);
+                addMessage('system', '播报：' + data.text);
+            }
+        });
+
+        function addMessage(type, text) {
+            const message = document.createElement('div');
+            message.className = 'message ' + type;
+            message.textContent = text;
+            conversation.appendChild(message);
+            conversation.scrollTop = conversation.scrollHeight;
+        }
+
+        function resetConversation() {
+            const welcome = document.createElement('div');
+            welcome.className = 'message system';
+            welcome.textContent = '欢迎使用 Med-Agent 端侧健康智能体';
+            conversation.replaceChildren(welcome);
+        }
+
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text) return;
+            if (!hasControl) {
+                addMessage('system', '请先获取控制权再发送');
+                acquireControl();
+                return;
+            }
+            displayedMessages.add(generateId('user', text));
+            addMessage('user', text);
+            messageInput.value = '';
+            currentStreamMessage = null;
+            finishedStreamMessage = null;
+            skipStreamUntilEnd = false;
+            showTypingIndicator();
+            setProgress('thinking');
+            fetch('/api/send', {
+                method: 'POST',
+                headers: controlHeaders(),
+                body: controlBody({ text: text })
+            }).then(function (r) {
+                if (r.status === 403) {
+                    hideTypingIndicator();
+                    addMessage('system', '无控制权，发送被拒绝');
+                    hasControl = false;
+                    acquireControl();
+                }
+            }).catch(function () { hideTypingIndicator(); });
+        }
+
+        function previewImage(bodyPart) {
+            if (!hasControl) {
+                addMessage('system', '请先获取控制权再预拍');
+                acquireControl();
+                return;
+            }
+            document.getElementById('btn-confirm-capture').disabled = true;
+            document.getElementById('preview-hint').textContent = '正在取得画面，请稍候…';
+            setProgress('preview');
+            fetch('/api/capture/preview', {
+                method: 'POST',
+                headers: controlHeaders(),
+                body: controlBody({ body_part: bodyPart })
+            }).then(function (r) {
+                if (!r.ok) {
+                    document.getElementById('preview-hint').textContent = '预拍请求未发送，请检查控制权。';
+                    setProgress('error');
+                }
+            }).catch(function () { setProgress('error'); });
+        }
+
+        function confirmCapture() {
+            if (!hasControl || !previewBodyPart) return;
+            document.getElementById('btn-confirm-capture').disabled = true;
+            setProgress('capture');
+            fetch('/api/capture', {
+                method: 'POST', headers: controlHeaders(),
+                body: controlBody({ body_part: previewBodyPart })
+            }).then(function (r) {
+                if (!r.ok) setProgress('error');
+            }).catch(function () { setProgress('error'); });
+        }
+
+        function setTtsVolume(value) {
+            if (!hasControl) return;
+            fetch('/api/tts/volume', {
+                method: 'POST', headers: controlHeaders(),
+                body: controlBody({ percent: Number(value) })
+            }).then(function (r) {
+                if (!r.ok) addMessage('system', '播报音量设置失败，请检查控制权。');
+            }).catch(function () {
+                addMessage('system', '播报音量请求失败。');
+            });
+        }
+
+        function toggleMicrophoneMute() {
+            if (!hasControl) return;
+            fetch('/api/microphone/mute', {
+                method: 'POST', headers: controlHeaders(),
+                body: controlBody({ muted: !microphoneMuted })
+            }).then(function (r) {
+                if (!r.ok) addMessage('system', '麦克风控制失败，请检查控制权。');
+            }).catch(function () {
+                addMessage('system', '麦克风控制请求失败。');
+            });
+        }
+
+        function stopSpeech() {
+            if (!hasControl) return;
+            fetch('/api/speech/stop', {
+                method: 'POST', headers: controlHeaders(), body: controlBody({})
+            }).then(function (r) {
+                if (!r.ok) addMessage('system', '停止朗读失败，请检查控制权。');
+            });
+        }
+
+        function continueSpeech() {
+            if (!hasControl) return;
+            fetch('/api/speech/continue', {
+                method: 'POST', headers: controlHeaders(), body: controlBody({})
+            }).then(function (r) {
+                if (r.ok) {
+                    document.getElementById('btn-continue-speech').disabled = true;
+                    awaitingPlayback = true;
+                    document.getElementById('btn-stop-speech').disabled = false;
+                    setProgress('speaking');
+                } else addMessage('system', '暂无可继续朗读的内容。');
+            });
+        }
+
+        function displayAnalysis(data) {
+            analysisContainer.replaceChildren();
+            if (data.risk_level) {
+                const riskLabels = { low: '低风险', medium: '中度关注', high: '高风险！建议就医' };
+                const riskDiv = document.createElement('div');
+                riskDiv.className = 'risk-level ' + (data.risk_level || 'low');
+                riskDiv.textContent = riskLabels[data.risk_level] || '未知风险';
+                analysisContainer.appendChild(riskDiv);
+            }
+            [['description', '检测描述'], ['comparison', '历史对比'], ['trend', '趋势分析'], ['advice', '建议']].forEach(function (pair) {
+                if (data[pair[0]]) {
+                    const card = document.createElement('div');
+                    card.className = 'analysis-card';
+                    const title = document.createElement('div');
+                    title.className = 'title';
+                    title.textContent = pair[1];
+                    const content = document.createElement('div');
+                    content.className = 'content';
+                    content.textContent = data[pair[0]];
+                    card.append(title, content);
+                    analysisContainer.appendChild(card);
+                }
+            });
+            if (data.risk_flags && data.risk_flags.length > 0) {
+                const flagsCard = document.createElement('div');
+                flagsCard.className = 'analysis-card';
+                const title = document.createElement('div');
+                title.className = 'title';
+                title.textContent = '风险指标';
+                const content = document.createElement('div');
+                content.className = 'content';
+                content.textContent = data.risk_flags.map(String).join(', ');
+                flagsCard.append(title, content);
+                analysisContainer.appendChild(flagsCard);
+            }
+        }
+
+        function clearHistory() {
+            if (confirm('确定要清空对话记录吗？')) {
+                fetch('/api/clear_history', {
+                    method: 'POST',
+                    headers: controlHeaders(),
+                    body: controlBody({})
+                });
+            }
+        }
+
+        function loadPrivateState(deviceId, bindingToken) {
+            const headers = { 'X-Device-ID': deviceId, 'X-Device-Token': bindingToken };
+            fetch('/api/history', { headers: headers }).then(function (r) {
+                return r.ok ? r.json() : [];
+            }).then(function (history) {
+                resetConversation();
+                history.forEach(function (msg) { addMessage(msg.type, msg.text); });
+            });
+            fetch('/api/analysis', { headers: headers }).then(function (r) {
+                return r.ok ? r.json() : {};
+            }).then(function (data) {
+                if (Object.keys(data).length > 0) displayAnalysis(data);
+            });
+        }
+        fetch('/api/edge_state').then(function (r) { return r.json(); }).then(function (data) {
+            if (data.status) updateStatusUI(data.status);
+            if (data.last_route) updateRouteUI(data.last_route);
+            if (data.control) {
+                if (controlClientId) data.control.is_mine = data.control.holder === controlClientId;
+                updateControlUI(data.control);
+            }
+            if (data.route_history) {
+                data.route_history.slice().reverse().forEach(function (r) {
+                    routeLog.push((r.target || '').toUpperCase() + ' · ' + (r.reason || ''));
+                });
+                const routeLogElement = document.getElementById('route-log');
+                routeLogElement.replaceChildren();
+                routeLog.forEach(function (entry) {
+                    const row = document.createElement('div');
+                    row.textContent = entry;
+                    routeLogElement.appendChild(row);
+                });
+            }
+        }).catch(function () { });
+        fetch('/api/telemetry').then(function (r) { return r.json(); }).then(renderTelemetry).catch(function () { });
+    </script>
+</body>
+
+</html>

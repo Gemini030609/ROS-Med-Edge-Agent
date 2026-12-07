@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>med_agent_cpp</name>
+  <version>0.1.0</version>
+  <description>C++ audio capture/VAD/playback for med-agent with pybind11 bridge</description>
+  <maintainer email="jetson@med-agent.local">jetson</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>interfaces</depend>
+  <depend>python3-dev</depend>
+  <depend>pybind11-dev</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

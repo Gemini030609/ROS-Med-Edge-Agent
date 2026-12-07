@@ -1,0 +1,15 @@
+[Unit]
+Description=Med-Agent ROS2 Nodes
+After=med-agent-llama.service
+Requires=med-agent-llama.service
+
+[Service]
+Type=simple
+User=jetson
+EnvironmentFile=-/etc/default/med-agent
+ExecStart=/home/jetson/Desktop/med-agent_ws/scripts/boot_start.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

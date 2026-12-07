@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Med-Agent 大屏</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121a2b;
+      --text: #e8eef7;
+      --muted: #8fa0b8;
+      --accent: #3dd6c6;
+      --warn: #ffb74d;
+      --danger: #ef5350;
+      --ok: #81c784;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(1200px 600px at 20% -10%, #1a2744 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+    }
+    .shell {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 28px 40px 24px;
+      gap: 18px;
+    }
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 28px; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .brand span { color: var(--accent); font-weight: 500; font-size: 16px; margin-left: 12px; }
+    .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      padding: 8px 14px; border-radius: 999px; background: #1c273c;
+      border: 1px solid #2b3b55; font-size: 14px; color: var(--muted);
+    }
+    .badge.on { color: var(--ok); border-color: rgba(129,199,132,.35); }
+    .badge.cloud { color: #64b5f6; }
+    .badge.warn { color: var(--warn); }
+    .hero {
+      background: linear-gradient(160deg, #152038, #0f1728 70%);
+      border: 1px solid #24344f;
+      border-radius: 28px;
+      padding: 48px 56px;
+      display: flex; flex-direction: column; justify-content: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      min-height: 0;
+    }
+    .hero .eyebrow {
+      color: var(--accent); font-size: 18px; margin-bottom: 18px; letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 4.8vw, 64px);
+      line-height: 1.2; font-weight: 700; margin-bottom: 22px;
+      max-width: 18em;
+    }
+    .hero .body {
+      font-size: clamp(20px, 2.2vw, 30px);
+      line-height: 1.55; color: #c5d0e0;
+      max-width: 28em; white-space: pre-wrap;
+    }
+    .hero .risk {
+      margin-top: 28px; display: inline-block;
+      padding: 10px 18px; border-radius: 12px; font-size: 16px;
+      background: rgba(255,183,77,.12); color: var(--warn);
+    }
+    .hero .risk.high { background: rgba(239,83,80,.15); color: var(--danger); }
+    .hero .risk.low { background: rgba(129,199,132,.12); color: var(--ok); }
+    .foot {
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--muted); font-size: 14px; gap: 12px; flex-wrap: wrap;
+    }
+    .idle-hint { opacity: .7; }
+    @media (max-width: 900px) {
+      .shell { padding: 16px; }
+      .hero { padding: 28px; border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top">
+      <div class="brand">Med-Agent<span id="scene-label">诊室大屏</span></div>
+      <div class="badges">
+        <div class="badge" id="b-phase">会话: idle</div>
+        <div class="badge" id="b-route">路由: —</div>
+        <div class="badge" id="b-net">网络: —</div>
+        <div class="badge" id="b-dev">设备: 注册中…</div>
+      </div>
+    </div>
+    <div class="hero" id="hero">
+      <div class="eyebrow">健康智能体 · 大屏展示</div>
+      <h1 id="hero-title">等待播报</h1>
+      <div class="body idle-hint" id="hero-body">请在手机/护士站端输入问题，结果将同步显示在此大屏。</div>
+      <div class="risk" id="hero-risk" style="display:none"></div>
+    </div>
+    <div class="foot">
+      <div>场景: <span id="scene-name">clinic_kiosk</span> · 只读展示 · 无输入</div>
+      <div id="clock">—</div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const scene = params.get('scene') || 'clinic_kiosk';
+    document.getElementById('scene-name').textContent = scene;
+
+    let deviceId = localStorage.getItem('med_agent_kiosk_id') || '';
+    const socket = io();
+
+    function tick() {
+      const d = new Date();
+      document.getElementById('clock').textContent = d.toLocaleString('zh-CN');
+    }
+    setInterval(tick, 1000); tick();
+
+    function setBadge(id, text, cls) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'badge' + (cls ? ' ' + cls : '');
+    }
+
+    function applyCard(card) {
+      if (!card) return;
+      if (card.type === 'ui_status') {
+        const st = card.status || {};
+        if (st.session_phase) setBadge('b-phase', '会话: ' + st.session_phase, 'on');
+        const net = st.network_quality || st.network_status;
+        if (net) setBadge('b-net', '网络: ' + net, net === 'weak' || net === 'offline' ? 'warn' : 'on');
+        return;
+      }
+      if (card.type === 'ui_route') {
+        const t = (card.route && card.route.target) || '—';
+        setBadge('b-route', '路由: ' + t, t === 'cloud' ? 'cloud' : 'on');
+        return;
+      }
+      if (card.kind === 'user') return; // kiosk focuses on assistant output
+      document.getElementById('hero-title').textContent = card.title || '助手回复';
+      const body = document.getElementById('hero-body');
+      body.textContent = card.body || '';
+      body.classList.remove('idle-hint');
+      const riskEl = document.getElementById('hero-risk');
+      if (card.risk) {
+        riskEl.style.display = 'inline-block';
+        riskEl.textContent = '风险标记: ' + card.risk;
+        riskEl.className = 'risk ' + (card.risk === 'high' || card.risk === 'critical' ? 'high' :
+          (card.risk === 'low' ? 'low' : ''));
+      } else {
+        riskEl.style.display = 'none';
+      }
+    }
+
+    async function registerDevice() {
+      const bindingToken = localStorage.getItem('med_agent_kiosk_binding_token') || '';
+      const res = await fetch('/api/device/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          device_id: deviceId || undefined,
+          binding_token: bindingToken || undefined,
+          device_type: 'kiosk',
+          scene: scene,
+          capabilities: ['display'],
+          meta: { ua: navigator.userAgent.slice(0, 80), surface: 'hdmi_or_browser' }
+        })
+      });
+      const data = await res.json();
+      if (data.device_id) {
+        deviceId = data.device_id;
+        localStorage.setItem('med_agent_kiosk_id', deviceId);
+        localStorage.setItem('med_agent_kiosk_binding_token', data.binding_token);
+        setBadge('b-dev', '设备: ' + deviceId.slice(-8), 'on');
+        socket.emit('device_bind', { device_id: deviceId, binding_token: data.binding_token });
+      }
+      if (data.profile && data.profile.label) {
+        document.getElementById('scene-label').textContent = data.profile.label;
+      }
+      if (data.last_card) applyCard(data.last_card);
+    }
+
+    async function heartbeat() {
+      if (!deviceId) return;
+      fetch('/api/device/heartbeat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device_id: deviceId,
+          binding_token: localStorage.getItem('med_agent_kiosk_binding_token') })
+      }).catch(function () {});
+    }
+
+    socket.on('connect', function () {
+      registerDevice();
+    });
+    socket.on('ui_push', applyCard);
+    socket.on('edge_status', function (st) {
+      applyCard({ type: 'ui_status', status: st });
+    });
+    socket.on('edge_route', function (route) {
+      applyCard({ type: 'ui_route', route: route });
+    });
+
+    setInterval(heartbeat, 15000);
+    fetch('/api/scene?name=' + encodeURIComponent(scene))
+      .then(function (r) { return r.json(); })
+      .then(function (p) {
+        if (p && p.label) document.getElementById('scene-label').textContent = p.label;
+      }).catch(function () {});
+  </script>
+</body>
+</html>

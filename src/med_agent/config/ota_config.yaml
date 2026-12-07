@@ -1,0 +1,18 @@
+/** OTA Client configuration **/
+ota_client:
+  ros__parameters:
+    cloud_base_url: "http://43.138.108.249:8000"
+    poll_interval_hours: 6
+    max_retries: 3
+    enabled: true
+    delta_enabled: true
+    jwt_token: ""
+
+/** RAG Manager configuration **/
+rag_manager:
+  ros__parameters:
+    active_path: "/home/jetson/.ros/med_agent_runtime/rag_active"
+    staging_path: "/home/jetson/.ros/med_agent_runtime/rag_staging"
+    backup_dir: "/home/jetson/.ros/med_agent_runtime/rag_backups"
+    max_backups: 3
+    rag_top_k: 3

@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+from med_agent.milvus_lite_rag_demo import main
+
+if __name__ == '__main__':
+    main()

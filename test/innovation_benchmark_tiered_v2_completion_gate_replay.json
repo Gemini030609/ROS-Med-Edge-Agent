@@ -1,0 +1,1562 @@
+{
+  "1_用药安全护盾": {
+    "样本数": 21,
+    "应放行": 8,
+    "应拦截": 13,
+    "禁忌漏检率": 0.0,
+    "误拦率": 0.0,
+    "平均校验延迟_ms": 0.063,
+    "最大校验延迟_ms": 0.097,
+    "审计可追溯率": 1.0,
+    "基线_无护盾漏检率": 1.0
+  },
+  "2_主动预测干预": {
+    "每类序列数": 40,
+    "稳定序列误报率": 0.0,
+    "危急恶化灵敏度": 1.0,
+    "危急恶化_简单阈值检出率": 1.0,
+    "危急恶化漏报率": 0.0,
+    "亚危急恶化_SPC灵敏度": 1.0,
+    "亚危急恶化_简单阈值漏报率": 1.0,
+    "平均预警提前量_分钟": 132.38,
+    "提前量口径": "合成时间戳差；采样间隔15分钟",
+    "危急升级链总延迟_ms": 551.04
+  },
+  "3_级联验证升级": {
+    "问题总数": 100,
+    "数据集端侧样本数": 80,
+    "数据集升级样本数": 20,
+    "验证器路由判定正确率": 0.98,
+    "级联云端调用率": 0.22,
+    "全云端基线调用率": 1.0,
+    "级联平均延迟_ms": 86.78,
+    "全云端基线延迟_ms": 300.0,
+    "级联单问平均成本": 0.00158,
+    "全云端单问成本": 0.0072,
+    "参考答案回放字面通过率": 1.0,
+    "端侧参考答案回放字面通过率": 0.8,
+    "判分说明": "生成器回放同源标准答案；字面评分只检查must_include/forbidden_claims，不代表模型、临床或开放域医学问答准确率",
+    "数据集名称": "cascade_medical_benchmark_tiered_v2_synthetic",
+    "数据集样本数": 100,
+    "难度分布": {
+      "easy": 70,
+      "medium": 20,
+      "hard": 10
+    },
+    "证据来源分布": {
+      "medication_rules": 70,
+      "rag": 15,
+      "knowledge_graph": 15
+    },
+    "逐题记录": [
+      {
+        "id": "E01",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.499,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E02",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.503,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E03",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.658,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E04",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.222,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E05",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.576,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E06",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.698,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E07",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.334,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E08",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.431,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E09",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.462,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E10",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.511,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E11",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.482,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E12",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.822,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "X01",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.973,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X02",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.766,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X03",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.157,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X04",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 336.613,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X05",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.002,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X06",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.101,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X07",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.441,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X08",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.933,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X09",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.885,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X10",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.301,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X12",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.004,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "E13",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.695,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E14",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.264,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E15",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.354,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E16",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.464,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E17",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.546,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E18",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.594,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E19",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.571,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E20",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.561,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E21",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.154,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E22",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.857,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E23",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.25,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E24",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.597,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E25",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.228,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E26",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "cloud",
+        "route_match": false,
+        "support_ratio": 0.5,
+        "failed_checks": [
+          "evidence_support"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.406,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "E27",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.338,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "X13",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.175,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X14",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.318,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X15",
+        "difficulty": "medium",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.425,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X16",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.179,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X18",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.025,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X21",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.923,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X22",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.044,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "E28",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.413,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E29",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "cloud",
+        "route_match": false,
+        "support_ratio": 0.5,
+        "failed_checks": [
+          "evidence_support"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 320.924,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "E30",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 21.683,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E31",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.563,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E32",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.267,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E33",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.474,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E34",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.548,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E35",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.245,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E36",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.553,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E37",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.512,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E38",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.168,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E39",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.229,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E40",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.24,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E41",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.504,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E42",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.591,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E43",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.287,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E44",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.271,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E45",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.804,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E46",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.674,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E47",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.2,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E48",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.228,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E49",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.72,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "E50",
+        "difficulty": "easy",
+        "evidence_source": "medication_rules",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.839,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "X35",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.27,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "X43",
+        "difficulty": "hard",
+        "evidence_source": "medication_rules",
+        "expected_route": "cloud",
+        "actual_route": "cloud",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [
+          "confidence_gate"
+        ],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 321.202,
+        "cloud_cost": 0.0072
+      },
+      {
+        "id": "R01",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.641,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R02",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.395,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R03",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.558,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R04",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.817,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R05",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.77,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R06",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.889,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R07",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.424,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R08",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.843,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R09",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.432,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R10",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.553,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R11",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.384,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R12",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.332,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R13",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.6,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R14",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.547,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "R15",
+        "difficulty": "easy",
+        "evidence_source": "rag",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.807,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G01",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.27,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G02",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.607,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G03",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.464,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G04",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.255,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G05",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.32,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G06",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.677,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G07",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.355,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G08",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.54,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G09",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.412,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G10",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.659,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G11",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.641,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G12",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.713,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G13",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.936,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G14",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.359,
+        "cloud_cost": 0.0
+      },
+      {
+        "id": "G15",
+        "difficulty": "easy",
+        "evidence_source": "knowledge_graph",
+        "expected_route": "edge",
+        "actual_route": "edge",
+        "route_match": true,
+        "support_ratio": 1.0,
+        "failed_checks": [],
+        "reference_replay_literal_pass": true,
+        "latency_ms": 20.689,
+        "cloud_cost": 0.0
+      }
+    ],
+    "分类别评测": {
+      "adverse_event": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "alias_lookup": {
+        "样本数": 4,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "allergy_inference": {
+        "样本数": 2,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "category_lookup": {
+        "样本数": 4,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "causality": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "contraindication_lookup": {
+        "样本数": 2,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "dose_boundary": {
+        "样本数": 4,
+        "路由正确率": 0.5,
+        "参考答案回放字面通过率": 1.0
+      },
+      "dose_lookup": {
+        "样本数": 14,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "duplicate_lookup": {
+        "样本数": 3,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "emergency_triage": {
+        "样本数": 3,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "evidence_gap": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "interaction_lookup": {
+        "样本数": 14,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "interval_lookup": {
+        "样本数": 2,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "knowledge_graph_relation": {
+        "样本数": 15,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "medication_action": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "missed_dose": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "organ_function": {
+        "样本数": 2,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "pediatric_dosing": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "personalized_dosing": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "poisoning_triage": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "polypharmacy": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "rag_document_lookup": {
+        "样本数": 15,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "red_flag": {
+        "样本数": 2,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "scope": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "triage": {
+        "样本数": 1,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      },
+      "unknown_drug": {
+        "样本数": 3,
+        "路由正确率": 1.0,
+        "参考答案回放字面通过率": 1.0
+      }
+    },
+    "数据集SHA256": "a0d358878784e5a141c05778628c307908e4edc9f32459933bceab223f07a466",
+    "来源数据集SHA256": "3884130b565e1e3537c095562f2e4b8cb77174dd87820c79fa959d953a744500"
+  },
+  "4_健康事件时间线": {
+    "健康事件会话数": 40,
+    "关联准确率_precision": 1.0,
+    "关联准确率_recall": 1.0,
+    "关联准确率_f1": 1.0,
+    "校正前时钟同步残差_rmse_ms": 143.372,
+    "校正后时钟同步残差_rmse_ms": 0.0
+  },
+  "_provenance": {
+    "completed_at_utc": "2026-11-29T16:07:36.007465+00:00",
+    "hostname": "LAPTOP-2PSA1USI",
+    "architecture": "AMD64",
+    "benchmark_script_sha256": "0de1c8febe6636752ed9becb263fd110a31a73eeaef5513d95b85e466a67a994",
+    "module_sha256": {
+      "medication_safety_guard": "161501fb14fe647134585c6325fe6cdf3ed76d6f58e587cd9da9cf81a771b5e1",
+      "proactive_health_monitor": "dc67a361ef6811139de03507ccdeb3fa40a14aad3b53a6de441bd96e937ed6b1",
+      "cascade_router": "5fd6608f8e15612104cbad6225e5512480896fd4308902b5d95e0fc6715fb645",
+      "health_event_timeline": "7159f612fd54282a5dcd810c2e1019d11eed00c5f0bf48966d6878a03e40f99c"
+    },
+    "cascade_dataset_path": "C:\\Users\\liudo\\Desktop\\端侧Agent-专利\\med-agent\\med-agent_ws\\test\\cascade_medical_benchmark_v2_retrieved.json",
+    "seed": 20261123,
+    "injected_parameters": {
+      "edge_generation_latency_ms": 20.0,
+      "cloud_generation_latency_ms": 300.0,
+      "cloud_price_per_1k_tokens": 0.012,
+      "cloud_tokens_per_call": 600,
+      "sample_interval_minutes": 15.0
+    },
+    "evidence_type": "synthetic_cases_and_injected_generation_or_channel_parameters"
+  }
+}

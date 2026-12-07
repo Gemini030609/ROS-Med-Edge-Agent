@@ -1,0 +1,65 @@
+# Scene profiles for multi-device Med-Agent platform.
+# Same cerebellum/cerebrum; different shells (phone chat vs HDMI kiosk).
+
+default_scene: home
+
+scenes:
+  home:
+    label: 家庭
+    layout: chat
+    allow_input: true
+    allow_capture: true
+    allow_control: true
+    anonymous: false
+    show_chat: true
+    show_route: true
+    show_telemetry: true
+    card_style: bubble
+    volume: 0.7
+    language: zh
+    theme: dark
+
+  clinic_kiosk:
+    label: 诊室候诊大屏
+    layout: kiosk
+    allow_input: false
+    allow_capture: false
+    allow_control: false
+    anonymous: true
+    show_chat: false
+    show_route: true
+    show_telemetry: false
+    card_style: hero
+    volume: 0.9
+    language: zh
+    theme: kiosk
+
+  ward_screen:
+    label: 病房屏幕
+    layout: kiosk
+    allow_input: false
+    allow_capture: false
+    allow_control: false
+    anonymous: true
+    show_chat: false
+    show_route: false
+    show_telemetry: false
+    card_style: hero
+    volume: 0.5
+    language: zh
+    theme: ward
+
+  nurse_station:
+    label: 护士站
+    layout: chat
+    allow_input: true
+    allow_capture: true
+    allow_control: true
+    anonymous: false
+    show_chat: true
+    show_route: true
+    show_telemetry: true
+    card_style: bubble
+    volume: 0.4
+    language: zh
+    theme: dark

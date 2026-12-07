@@ -1,0 +1,980 @@
+{
+  "schema_version": "1.1",
+  "evaluation_type": "application_rag_graph_paired_retrieval_ablation",
+  "completed_at_utc": "2026-11-28T00:38:54.972702+00:00",
+  "hostname": "LAPTOP-2PSA1USI",
+  "architecture": "AMD64",
+  "workspace": "C:\\Users\\liudo\\Desktop\\端侧Agent-专利\\med-agent\\med-agent_ws",
+  "knowledge_base_directory": "C:\\Users\\liudo\\Desktop\\端侧Agent-专利\\med-agent\\med-agent_ws\\src\\med_agent\\knowledge_base",
+  "knowledge_base_files": [
+    {
+      "path": "chronic_disease/chronic_kidney_disease.md",
+      "sha256": "1f9dfe0123a2e517f8026be7e9bb01d665aa2a2fbd3550d6610e455e82441365"
+    },
+    {
+      "path": "chronic_disease/copd.md",
+      "sha256": "86c7ec2a3f94c51fbd7046e236c9f5af107d36e0f1233e3cd8838f51d1eb7be8"
+    },
+    {
+      "path": "chronic_disease/coronary_heart_disease.md",
+      "sha256": "3dcbd7eba1ddf7217f7f5b8d2c25f36595d9a2ca6919ca6ddbc1ecae69754937"
+    },
+    {
+      "path": "chronic_disease/diabetes.md",
+      "sha256": "ab9cbf54d40755747c0ee194a7484fa66e3864eed35af44512e56b77180673a6"
+    },
+    {
+      "path": "chronic_disease/fatty_liver.md",
+      "sha256": "83e0843cd5b38c74af38b57c11c62a82ffbfc43bbc45f0657a7993aab6dc3be7"
+    },
+    {
+      "path": "chronic_disease/gout.md",
+      "sha256": "83953100c09bf518eae260d21f96b1bcbceac747c4c897b9c242d1fd88f36ebd"
+    },
+    {
+      "path": "chronic_disease/hyperlipidemia.md",
+      "sha256": "de416a6d15f19d3cc4ad378a3346e76ee9fc5b8b97c575464d843489886308a9"
+    },
+    {
+      "path": "chronic_disease/hypertension.md",
+      "sha256": "2f334a18f4761923d2e6d4003eef4908116211d0e17060d8607fea8f528703f8"
+    },
+    {
+      "path": "chronic_disease/osteoporosis.md",
+      "sha256": "b5524a371bd01c238eb6fd9029bda57e88c5383a4fb6852a46fa39a0944b044f"
+    },
+    {
+      "path": "chronic_disease/stroke_prevention.md",
+      "sha256": "b9f7e1b566a33571fe4fe1a2bbee22a5bea0c62f7b061ee5002964d337564f1b"
+    },
+    {
+      "path": "diet/diet_for_elderly.md",
+      "sha256": "b04497c0fc546cd732200eda5bb30b9d6169536581894ab1afce2fbd9af85e02"
+    },
+    {
+      "path": "diet/drug_food_interactions.md",
+      "sha256": "32d337ed734f3f76381b36c5c892183fe927d8752747590a2b5a37db1644806b"
+    },
+    {
+      "path": "diet/food_gi_table.md",
+      "sha256": "8fb2b26c49c8ad20a6dc08bd8e0fca6d012b2e460eaa5323a26885793be0e72d"
+    },
+    {
+      "path": "diet/healthy_eating.md",
+      "sha256": "c8968f50733624c3748f43c0adaf8cd6c22003f165fda0d63d4272dbe8290f0d"
+    },
+    {
+      "path": "diet/seasonal_nutrition.md",
+      "sha256": "860972458e2e498f63d562626e131b4cbff776497fddc93d28b0f0091e99711b"
+    },
+    {
+      "path": "diet/tcm_dietary_therapy.md",
+      "sha256": "5b430deb1b5104ace8c94001c736489a411133dc39c6cc742aaa12ad6914386d"
+    },
+    {
+      "path": "health_education/exercise.md",
+      "sha256": "f6934da14e79b2f469d5d9f2a34b25869cee36d73fe681e0c8aafef6b580e46a"
+    },
+    {
+      "path": "health_education/exercise_for_elderly.md",
+      "sha256": "0b99071150466cd3ea6a79375145744348ce9894fcddbf5e5e00f73ac8a64e15"
+    },
+    {
+      "path": "health_education/fall_prevention.md",
+      "sha256": "246794801acb5781e9c9b0181dee1a31cf6c01d5b3f67739be165bba14d7054a"
+    },
+    {
+      "path": "health_education/mental_health_elderly.md",
+      "sha256": "1d1af5195c0343bafcf01296adb36596530eb51da123fe193d1ce1d791dfd81c"
+    },
+    {
+      "path": "health_education/sleep_hygiene.md",
+      "sha256": "d2eb3525c86442bec357219bb0c55156f3a305ca2229a2e46ebd0edf65559aa0"
+    },
+    {
+      "path": "health_education/vaccination_elderly.md",
+      "sha256": "85c09d41576239a0f48361732243f220eae6d1466fde534b2e21f4c36717bc97"
+    },
+    {
+      "path": "maternal/postpartum_care.md",
+      "sha256": "656ed3a60d4716ffd34b9e4dc03137094d7a293b27b1a1b8b7534326b2d542be"
+    },
+    {
+      "path": "maternal/pregnancy_care.md",
+      "sha256": "567d9d1d81998ea406675aea10f4606f7be4ba14eb4ffc4df9a37eafb50b0772"
+    },
+    {
+      "path": "medical_graph.json",
+      "sha256": "211e2f643a24cd29b3c0b151f716e1b9b24796d6ba9a06f10a1d735fe1d2343d"
+    },
+    {
+      "path": "medicine/common_medications.md",
+      "sha256": "f84480cd2bfe4d914e6f19adf13c2e2b687df6ae88294057c0a49da0c98efa94"
+    },
+    {
+      "path": "medicine/drug_interactions.md",
+      "sha256": "4dc105d751fd1ab56cce6465a7fc8ddd982438ead49373e7a4cdec401ed0bea4"
+    },
+    {
+      "path": "medicine/medication_adherence.md",
+      "sha256": "5a43560b56ab6789b3318b0cfaa948f75f0ab16216e8c67ebec6163d6e087647"
+    },
+    {
+      "path": "medicine/traditional_chinese_medicine.md",
+      "sha256": "7514c4f31cc5a14e2c9283baf905274acaf3d845423a2204fca9701169ca2ddd"
+    },
+    {
+      "path": "nursing/dementia_care.md",
+      "sha256": "c7bb4efd4a19be9dc08f71d3693df03d3add8c0eaff2162141f9034a6d0c47e7"
+    },
+    {
+      "path": "nursing/home_care.md",
+      "sha256": "2dea7eb41c531b5ff62ad3f3e724f538657eb87d25d5824ca9181be40360ec06"
+    },
+    {
+      "path": "nursing/incontinence_care.md",
+      "sha256": "eaf5a56449502f97b5a8455b6f70b5e8a8db331d974f76e58e4fd7bad350860a"
+    },
+    {
+      "path": "nursing/palliative_care.md",
+      "sha256": "c33aff75674df4052363f81bc121b6c338bf670b84aaf27e45701d8cc0a93df7"
+    },
+    {
+      "path": "nursing/pressure_ulcer_prevention.md",
+      "sha256": "cd8200dd11f3994e7012a45547548ed873bb14271ef4a83210ea690bb459f7af"
+    },
+    {
+      "path": "nursing/stroke_rehabilitation.md",
+      "sha256": "feda994c5fe6b67b714955cb9b4862182eebe906aa5e34731eb6a2d1816b5fb0"
+    },
+    {
+      "path": "pediatric/child_nutrition.md",
+      "sha256": "796030e9f10bf5ee710bf0c043dd6aa1981b6af36f1d415f75d5ed4d12e7e7ab"
+    },
+    {
+      "path": "pediatric/fever_management.md",
+      "sha256": "05b243eeb26929a651bb89b7fa9412cb3cc4b915a6dd496d87445e31281782b8"
+    },
+    {
+      "path": "pediatric/vaccination_schedule.md",
+      "sha256": "64c374db277d1ddbdb91b9cfc73ab1832619aa3df5838786df1b0a4e8ea2bf9c"
+    }
+  ],
+  "requested_backend": "lexical",
+  "active_backend": "lexical",
+  "top_k": 3,
+  "benchmark_script_sha256": "f131f23fdeebd91656df18b15d28a41de1197c20df3301288a19b2e52db29f5a",
+  "conditions": {
+    "rag_only": "KnowledgeBase.search/get_context_string(include_graph=False)",
+    "rag_plus_graph": "KnowledgeBase.search/get_context_string(include_graph=True)",
+    "masked_graph": "Same application graph with the 15 selected direct triples removed in a temporary copy"
+  },
+  "dataset_sha256": "3884130b565e1e3537c095562f2e4b8cb77174dd87820c79fa959d953a744500",
+  "knowledge_base_module_sha256": "5a447a02544def2b382856b48b7f7db317925c9711cce4aab0c280d1724a4400",
+  "knowledge_graph_module_sha256": "302fe0f93543d7acdf40318850969cdc461162eef8a2b3c3ebb639e8b2e5cd2c",
+  "application_graph_sha256": "211e2f643a24cd29b3c0b151f716e1b9b24796d6ba9a06f10a1d735fe1d2343d",
+  "application_graph_entity_count": 130,
+  "application_graph_relation_count": 183,
+  "summary": {
+    "rag_document_gold_hit": {
+      "rag_only": "15/15",
+      "rag_plus_graph": "15/15"
+    },
+    "app_graph_target_hit": {
+      "rag_only": "10/15",
+      "rag_plus_graph": "15/15"
+    },
+    "app_graph_target_in_graph_section": {
+      "rag_only": "0/15",
+      "rag_plus_graph": "15/15",
+      "masked_graph": "1/15"
+    },
+    "app_graph_direct_relation_hit": {
+      "rag_only": "0/15",
+      "rag_plus_graph": "15/15",
+      "masked_graph": "0/15"
+    },
+    "app_graph_section_present": {
+      "rag_only": "0/15",
+      "rag_plus_graph": "15/15"
+    },
+    "case_counts": {
+      "rag_document": 15,
+      "app_graph_relation": 15
+    }
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "chronic_disease/hypertension.md",
+          "chronic_disease/chronic_kidney_disease.md",
+          "chronic_disease/diabetes.md"
+        ],
+        "latency_ms": 2.641
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "graph/knowledge_graph",
+          "chronic_disease/hypertension.md",
+          "chronic_disease/chronic_kidney_disease.md"
+        ],
+        "latency_ms": 9.551
+      }
+    },
+    {
+      "id": "R02",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "chronic_disease/hypertension.md",
+          "chronic_disease/chronic_kidney_disease.md",
+          "diet/healthy_eating.md"
+        ],
+        "latency_ms": 2.665
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "graph/knowledge_graph",
+          "chronic_disease/hypertension.md",
+          "chronic_disease/chronic_kidney_disease.md"
+        ],
+        "latency_ms": 9.736
+      }
+    },
+    {
+      "id": "R03",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "chronic_disease/hypertension.md",
+          "chronic_disease/chronic_kidney_disease.md",
+          "chronic_disease/diabetes.md"
+        ],
+        "latency_ms": 2.577
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "graph/knowledge_graph",
+          "chronic_disease/hypertension.md",
+          "chronic_disease/chronic_kidney_disease.md"
+        ],
+        "latency_ms": 9.252
+      }
+    },
+    {
+      "id": "R04",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "chronic_disease/hypertension.md",
+          "chronic_disease/diabetes.md",
+          "health_education/exercise_for_elderly.md"
+        ],
+        "latency_ms": 2.421
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "graph/knowledge_graph",
+          "chronic_disease/hypertension.md",
+          "chronic_disease/diabetes.md"
+        ],
+        "latency_ms": 10.073
+      }
+    },
+    {
+      "id": "R05",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "chronic_disease/hypertension.md",
+          "chronic_disease/diabetes.md",
+          "medicine/medication_adherence.md"
+        ],
+        "latency_ms": 2.37
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "graph/knowledge_graph",
+          "chronic_disease/hypertension.md",
+          "chronic_disease/diabetes.md"
+        ],
+        "latency_ms": 8.258
+      }
+    },
+    {
+      "id": "R06",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md"
+        ],
+        "latency_ms": 2.167
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md"
+        ],
+        "latency_ms": 8.399
+      }
+    },
+    {
+      "id": "R07",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "health_education/exercise_for_elderly.md"
+        ],
+        "latency_ms": 2.424
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "health_education/exercise_for_elderly.md"
+        ],
+        "latency_ms": 8.855
+      }
+    },
+    {
+      "id": "R08",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "chronic_disease/hypertension.md"
+        ],
+        "latency_ms": 3.196
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "chronic_disease/hypertension.md"
+        ],
+        "latency_ms": 8.551
+      }
+    },
+    {
+      "id": "R09",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md"
+        ],
+        "latency_ms": 2.839
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md"
+        ],
+        "latency_ms": 9.692
+      }
+    },
+    {
+      "id": "R10",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md"
+        ],
+        "latency_ms": 2.706
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md",
+          "health_education/sleep_hygiene.md"
+        ],
+        "latency_ms": 9.074
+      }
+    },
+    {
+      "id": "R11",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "medicine/medication_adherence.md",
+          "chronic_disease/hypertension.md",
+          "chronic_disease/chronic_kidney_disease.md"
+        ],
+        "latency_ms": 2.812
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "medicine/medication_adherence.md",
+          "chronic_disease/hypertension.md",
+          "chronic_disease/chronic_kidney_disease.md"
+        ],
+        "latency_ms": 12.945
+      }
+    },
+    {
+      "id": "R12",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "medicine/medication_adherence.md",
+          "diet/drug_food_interactions.md",
+          "medicine/medication_adherence.md"
+        ],
+        "latency_ms": 2.943
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "medicine/medication_adherence.md",
+          "diet/drug_food_interactions.md",
+          "medicine/medication_adherence.md"
+        ],
+        "latency_ms": 10.719
+      }
+    },
+    {
+      "id": "R13",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "medicine/medication_adherence.md",
+          "nursing/dementia_care.md",
+          "chronic_disease/coronary_heart_disease.md"
+        ],
+        "latency_ms": 2.699
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "medicine/medication_adherence.md",
+          "nursing/dementia_care.md",
+          "chronic_disease/coronary_heart_disease.md"
+        ],
+        "latency_ms": 10.846
+      }
+    },
+    {
+      "id": "R14",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/fall_prevention.md",
+          "health_education/fall_prevention.md",
+          "nursing/incontinence_care.md"
+        ],
+        "latency_ms": 2.28
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/fall_prevention.md",
+          "health_education/fall_prevention.md",
+          "nursing/incontinence_care.md"
+        ],
+        "latency_ms": 7.455
+      }
+    },
+    {
+      "id": "R15",
+      "source": "rag_document",
+      "rag_only": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/fall_prevention.md",
+          "medicine/drug_interactions.md",
+          "health_education/exercise_for_elderly.md"
+        ],
+        "latency_ms": 3.012
+      },
+      "rag_plus_graph": {
+        "gold_hit": true,
+        "retrieved_sources": [
+          "health_education/fall_prevention.md",
+          "medicine/drug_interactions.md",
+          "health_education/exercise_for_elderly.md"
+        ],
+        "latency_ms": 11.873
+      }
+    },
+    {
+      "id": "症状-1",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，高血压的常见症状有哪些？",
+      "relation_type": "症状",
+      "source_name": "高血压",
+      "target_name": "头痛",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.432
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 45.791
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 43.012
+      }
+    },
+    {
+      "id": "症状-2",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，糖尿病的常见症状有哪些？",
+      "relation_type": "症状",
+      "source_name": "糖尿病",
+      "target_name": "多尿",
+      "rag_only": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.251
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 32.376
+      },
+      "masked_graph": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 30.835
+      }
+    },
+    {
+      "id": "症状-3",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，冠心病的常见症状有哪些？",
+      "relation_type": "症状",
+      "source_name": "冠心病",
+      "target_name": "胸痛",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.562
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 25.477
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 27.651
+      }
+    },
+    {
+      "id": "症状-4",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，脑卒中的常见症状有哪些？",
+      "relation_type": "症状",
+      "source_name": "脑卒中",
+      "target_name": "头痛",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.483
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 23.772
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 22.416
+      }
+    },
+    {
+      "id": "症状-5",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，高血脂的常见症状有哪些？",
+      "relation_type": "症状",
+      "source_name": "高血脂",
+      "target_name": "乏力",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.281
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 27.527
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 27.159
+      }
+    },
+    {
+      "id": "常用药物-1",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，高血压的常用药物有哪些？",
+      "relation_type": "常用药物",
+      "source_name": "高血压",
+      "target_name": "氨氯地平",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.57
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 23.373
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 22.455
+      }
+    },
+    {
+      "id": "常用药物-2",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，糖尿病的常用药物有哪些？",
+      "relation_type": "常用药物",
+      "source_name": "糖尿病",
+      "target_name": "二甲双胍",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.527
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 22.094
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 21.879
+      }
+    },
+    {
+      "id": "常用药物-3",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，冠心病的常用药物有哪些？",
+      "relation_type": "常用药物",
+      "source_name": "冠心病",
+      "target_name": "阿司匹林",
+      "rag_only": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.491
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 20.936
+      },
+      "masked_graph": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 21.615
+      }
+    },
+    {
+      "id": "常用药物-4",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，脑卒中的常用药物有哪些？",
+      "relation_type": "常用药物",
+      "source_name": "脑卒中",
+      "target_name": "阿司匹林",
+      "rag_only": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.282
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 21.427
+      },
+      "masked_graph": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 21.096
+      }
+    },
+    {
+      "id": "常用药物-5",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，高血脂的常用药物有哪些？",
+      "relation_type": "常用药物",
+      "source_name": "高血脂",
+      "target_name": "辛伐他汀",
+      "rag_only": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.317
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 21.454
+      },
+      "masked_graph": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 23.206
+      }
+    },
+    {
+      "id": "并发症-1",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，高血压的并发症有哪些？",
+      "relation_type": "并发症",
+      "source_name": "高血压",
+      "target_name": "冠心病",
+      "rag_only": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.999
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 22.907
+      },
+      "masked_graph": {
+        "target_hit": false,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 22.464
+      }
+    },
+    {
+      "id": "并发症-2",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，糖尿病的并发症有哪些？",
+      "relation_type": "并发症",
+      "source_name": "糖尿病",
+      "target_name": "高血压",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.443
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 19.839
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 20.583
+      }
+    },
+    {
+      "id": "并发症-3",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，冠心病的并发症有哪些？",
+      "relation_type": "并发症",
+      "source_name": "冠心病",
+      "target_name": "高血压",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.457
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 19.632
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 21.159
+      }
+    },
+    {
+      "id": "并发症-4",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，脑卒中的并发症有哪些？",
+      "relation_type": "并发症",
+      "source_name": "脑卒中",
+      "target_name": "高血压",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.335
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 20.036
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 20.28
+      }
+    },
+    {
+      "id": "并发症-5",
+      "source": "app_graph_relation",
+      "question": "项目知识库中，高血脂的并发症有哪些？",
+      "relation_type": "并发症",
+      "source_name": "高血脂",
+      "target_name": "冠心病",
+      "rag_only": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": false,
+        "latency_ms": 2.37
+      },
+      "rag_plus_graph": {
+        "target_hit": true,
+        "target_in_graph_section": true,
+        "direct_relation_hit": true,
+        "graph_section_present": true,
+        "latency_ms": 21.481
+      },
+      "masked_graph": {
+        "target_hit": true,
+        "target_in_graph_section": false,
+        "direct_relation_hit": false,
+        "graph_section_present": true,
+        "latency_ms": 20.676
+      }
+    }
+  ],
+  "limitations": [
+    "Execution host and architecture identify where this run actually occurred; an off-device run is not Jetson evidence.",
+    "Questions and gold facts are derived from project documents or the selected application graph.",
+    "This measures retrieval/context inclusion only; no language-model answer quality or clinical accuracy is measured.",
+    "The application graph may differ from the standalone medical_kg.json used by prior retrieval runs.",
+    "Timing excludes index construction, ROS integration, and model generation."
+  ]
+}

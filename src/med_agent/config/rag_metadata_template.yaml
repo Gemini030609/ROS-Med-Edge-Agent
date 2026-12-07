@@ -1,0 +1,7 @@
+version: "1.0"
+embedding_model: "HashEmbeddingEncoder"
+embedding_dimension: 384
+chunk_size: 500
+chunk_overlap: 50
+created_at: "2026-05-18T00:00:00"
+description: "Medical Q&A knowledge base for Med-Agent RAG"

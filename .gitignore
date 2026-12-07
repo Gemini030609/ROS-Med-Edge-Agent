@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+*.egg
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# ROS / colcon build output
+/build/
+/install/
+/log/
+.ros/
+.ros_test/
+
+# Local virtualenv copied into the workspace
+/med-agent/
+
+# Model weights (download separately; too large for GitHub)
+src/med_agent/MODELS/
+
+# CMake leftovers
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Editor / agent local state
+.claude/
+.idea/
+.vscode/
+
+# Jetson probe outputs, audio captures, and host fingerprints
+test/jetson_*.json
+test/jetson_*.jsonl
+test/jetson_*.log
+test/jetson_*.wav
+test/jetson_*.tar
+test/**/*.log
+test/**/*.tar
+test/**/*.wav
+test/**/*.mp3
+test/jetson_known_hosts
+
+# Clinical sample image at workspace root (not source)
+/Chest_Xray_PA_3-8-2010.png
+
+# OS junk
+NUL
+Thumbs.db
+Desktop.ini
+.DS_Store

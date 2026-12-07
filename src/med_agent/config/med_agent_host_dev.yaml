@@ -1,0 +1,88 @@
+# Host / PC dev profile — cloud LLM, no ASR/TTS/local llama-server.
+# Use: scripts/start_dev_mode.sh  or  ros2 launch med_agent med_agent_host.launch.py
+#
+# API key (pick one):
+#   export DEEPSEEK_API_KEY=sk-...
+#   export OPENAI_API_KEY=sk-...
+# Or copy .env.example → .env in workspace root.
+
+agent_node:
+  ros__parameters:
+    language: "zh"
+    rag_enabled: false          # set true after pymilvus index built
+    rag_top_k: 2
+    long_memory_enabled: false
+    health_advisor_enabled: false
+    max_history_turns: 6
+    stream_enabled: true
+    prefer_offline: false
+    enable_cloud_routing: true
+    privacy_generalize_vitals: true
+    llm_mode: "online"
+    skin_followup_days_low: 14
+    skin_followup_days_medium: 7
+    skin_followup_days_high: 3
+    offline:
+      platform: "llama_server"
+      host: "http://127.0.0.1:9099"
+      model: "medgemma-1.5-4b-it-UD-IQ2_XXS"
+      model_path: ""
+    online:
+      platform: "deepseek"
+      providers:
+        deepseek:
+          api_key: ""
+          base_url: "https://api.deepseek.com/v1"
+          model: "deepseek-chat"
+        xiaomi_mimo:
+          api_key: ""
+          base_url: "https://api.xiaomimimo.com/v1"
+          model: "mimo-v2-flash"
+    edge:
+      prefer_offline: false
+      default_model_tier: "local_small"
+      vram_safe: false
+
+# ModelInterface still reads llm_node block — keep in sync with agent_node above.
+llm_node:
+  ros__parameters:
+    language: "zh"
+    rag_enabled: false
+    rag_top_k: 2
+    long_memory_enabled: false
+    stream_enabled: true
+    llm_mode: "online"
+    offline:
+      platform: "llama_server"
+      host: "http://127.0.0.1:9099"
+      model: "medgemma-1.5-4b-it-UD-IQ2_XXS"
+      model_path: ""
+    online:
+      platform: "deepseek"
+      providers:
+        deepseek:
+          api_key: ""
+          base_url: "https://api.deepseek.com/v1"
+          model: "deepseek-chat"
+    edge:
+      prefer_offline: false
+
+web_ui_node:
+  ros__parameters:
+    web_ui_host: "127.0.0.1"
+    web_ui_port: 8080
+    web_ui_password: ""
+    web_ui_ip_whitelist: []
+    camera_enabled: false
+    camera_device: 0
+    camera_width: 640
+    camera_height: 480
+    web_control_enabled: true
+
+asr_node:
+  ros__parameters:
+    enabled: false
+
+tts_node:
+  ros__parameters:
+    enabled: false

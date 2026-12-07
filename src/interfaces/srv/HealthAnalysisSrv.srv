@@ -1,0 +1,15 @@
+string type
+string value_json
+string context_json
+---
+bool success
+string status
+int32 level
+string description
+bool needs_attention
+string[] advice
+string metrics_json
+string followup_task_title
+string followup_task_category
+string followup_task_due_date
+string message

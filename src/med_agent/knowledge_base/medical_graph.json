@@ -1,0 +1,988 @@
+{
+  "entities": {
+    "disease_hypertension": {
+      "id": "disease_hypertension",
+      "name": "高血压",
+      "type": "disease",
+      "aliases": ["高血压病", "血压高"],
+      "description": "高血压是一种常见的慢性疾病，指血液对血管壁的压力持续高于正常水平。长期高血压可导致心脑血管疾病、肾脏损伤等并发症。"
+    },
+    "disease_diabetes": {
+      "id": "disease_diabetes",
+      "name": "糖尿病",
+      "type": "disease",
+      "aliases": ["消渴病"],
+      "description": "糖尿病是一种代谢性疾病，特征是血糖水平持续升高。主要分为1型和2型糖尿病，长期高血糖可损害多个器官系统。"
+    },
+    "disease_coronary_heart": {
+      "id": "disease_coronary_heart",
+      "name": "冠心病",
+      "type": "disease",
+      "aliases": ["冠状动脉粥样硬化性心脏病", "缺血性心脏病"],
+      "description": "冠心病是冠状动脉粥样硬化导致心肌缺血缺氧的心脏病，常见症状包括胸痛、胸闷、心悸等。"
+    },
+    "disease_stroke": {
+      "id": "disease_stroke",
+      "name": "脑卒中",
+      "type": "disease",
+      "aliases": ["中风", "脑血管意外"],
+      "description": "脑卒中是脑血管破裂或阻塞导致脑组织损伤的急性疾病，分为缺血性和出血性两大类。"
+    },
+    "disease_hyperlipidemia": {
+      "id": "disease_hyperlipidemia",
+      "name": "高血脂",
+      "type": "disease",
+      "aliases": ["高脂血症"],
+      "description": "高血脂是指血液中胆固醇和/或甘油三酯水平过高，是动脉粥样硬化的重要危险因素。"
+    },
+    "disease_gout": {
+      "id": "disease_gout",
+      "name": "痛风",
+      "type": "disease",
+      "aliases": ["高尿酸血症"],
+      "description": "痛风是因血尿酸水平过高导致尿酸盐结晶沉积引起的疾病，常表现为关节红肿热痛。"
+    },
+    "disease_osteoporosis": {
+      "id": "disease_osteoporosis",
+      "name": "骨质疏松症",
+      "type": "disease",
+      "aliases": ["骨松"],
+      "description": "骨质疏松症是一种以骨量减少、骨组织微结构破坏为特征的疾病，易导致骨折。"
+    },
+    "disease_copd": {
+      "id": "disease_copd",
+      "name": "慢性阻塞性肺疾病",
+      "type": "disease",
+      "aliases": ["慢阻肺", "COPD"],
+      "description": "COPD是一种以持续气流受限为特征的呼吸系统疾病，常见于长期吸烟者。"
+    },
+    "disease_fatty_liver": {
+      "id": "disease_fatty_liver",
+      "name": "脂肪肝",
+      "type": "disease",
+      "aliases": ["脂肪性肝病"],
+      "description": "脂肪肝是肝细胞内脂肪堆积过多的病变，与肥胖、高血脂、糖尿病等密切相关。"
+    },
+    "disease_ckd": {
+      "id": "disease_ckd",
+      "name": "慢性肾脏病",
+      "type": "disease",
+      "aliases": ["CKD", "慢性肾病"],
+      "description": "慢性肾脏病是肾脏功能持续下降的疾病，晚期可发展为尿毒症。"
+    },
+    "symptom_headache": {
+      "id": "symptom_headache",
+      "name": "头痛",
+      "type": "symptom",
+      "aliases": ["头疼"]
+    },
+    "symptom_dizziness": {
+      "id": "symptom_dizziness",
+      "name": "头晕",
+      "type": "symptom",
+      "aliases": ["眩晕"]
+    },
+    "symptom_chest_pain": {
+      "id": "symptom_chest_pain",
+      "name": "胸痛",
+      "type": "symptom",
+      "aliases": ["胸闷"]
+    },
+    "symptom_palpitations": {
+      "id": "symptom_palpitations",
+      "name": "心悸",
+      "type": "symptom",
+      "aliases": ["心慌"]
+    },
+    "symptom_fatigue": {
+      "id": "symptom_fatigue",
+      "name": "乏力",
+      "type": "symptom",
+      "aliases": ["疲倦", "疲劳"]
+    },
+    "symptom_polyuria": {
+      "id": "symptom_polyuria",
+      "name": "多尿",
+      "type": "symptom",
+      "aliases": ["尿多"]
+    },
+    "symptom_polydipsia": {
+      "id": "symptom_polydipsia",
+      "name": "多饮",
+      "type": "symptom",
+      "aliases": ["口渴"]
+    },
+    "symptom_polyphagia": {
+      "id": "symptom_polyphagia",
+      "name": "多食",
+      "type": "symptom",
+      "aliases": ["吃得多"]
+    },
+    "symptom_weight_loss": {
+      "id": "symptom_weight_loss",
+      "name": "体重减轻",
+      "type": "symptom",
+      "aliases": ["消瘦"]
+    },
+    "symptom_joint_pain": {
+      "id": "symptom_joint_pain",
+      "name": "关节疼痛",
+      "type": "symptom",
+      "aliases": ["关节痛"]
+    },
+    "symptom_swelling": {
+      "id": "symptom_swelling",
+      "name": "肿胀",
+      "type": "symptom",
+      "aliases": ["水肿"]
+    },
+    "symptom_numbness": {
+      "id": "symptom_numbness",
+      "name": "麻木",
+      "type": "symptom",
+      "aliases": ["发麻"]
+    },
+    "symptom_blurred_vision": {
+      "id": "symptom_blurred_vision",
+      "name": "视力模糊",
+      "type": "symptom",
+      "aliases": ["视物模糊"]
+    },
+    "symptom_breathlessness": {
+      "id": "symptom_breathlessness",
+      "name": "呼吸困难",
+      "type": "symptom",
+      "aliases": ["气短", "喘不上气"]
+    },
+    "symptom_cough": {
+      "id": "symptom_cough",
+      "name": "咳嗽",
+      "type": "symptom",
+      "aliases": []
+    },
+    "symptom_hematuria": {
+      "id": "symptom_hematuria",
+      "name": "血尿",
+      "type": "symptom",
+      "aliases": ["尿里有血"]
+    },
+    "symptom_oliguria": {
+      "id": "symptom_oliguria",
+      "name": "尿量减少",
+      "type": "symptom",
+      "aliases": ["尿少"]
+    },
+    "symptom_back_pain": {
+      "id": "symptom_back_pain",
+      "name": "腰痛",
+      "type": "symptom",
+      "aliases": ["腰酸"]
+    },
+    "symptom_bone_pain": {
+      "id": "symptom_bone_pain",
+      "name": "骨痛",
+      "type": "symptom",
+      "aliases": []
+    },
+    "symptom_fracture": {
+      "id": "symptom_fracture",
+      "name": "骨折",
+      "type": "symptom",
+      "aliases": []
+    },
+    "drug_amlodipine": {
+      "id": "drug_amlodipine",
+      "name": "氨氯地平",
+      "type": "drug",
+      "aliases": ["络活喜"]
+    },
+    "drug_lisinopril": {
+      "id": "drug_lisinopril",
+      "name": "赖诺普利",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_metformin": {
+      "id": "drug_metformin",
+      "name": "二甲双胍",
+      "type": "drug",
+      "aliases": ["格华止"]
+    },
+    "drug_insulin": {
+      "id": "drug_insulin",
+      "name": "胰岛素",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_simvastatin": {
+      "id": "drug_simvastatin",
+      "name": "辛伐他汀",
+      "type": "drug",
+      "aliases": ["舒降之"]
+    },
+    "drug_atorvastatin": {
+      "id": "drug_atorvastatin",
+      "name": "阿托伐他汀",
+      "type": "drug",
+      "aliases": ["立普妥"]
+    },
+    "drug_allopurinol": {
+      "id": "drug_allopurinol",
+      "name": "别嘌醇",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_colchicine": {
+      "id": "drug_colchicine",
+      "name": "秋水仙碱",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_calcium": {
+      "id": "drug_calcium",
+      "name": "钙剂",
+      "type": "drug",
+      "aliases": ["钙片"]
+    },
+    "drug_vitamin_d": {
+      "id": "drug_vitamin_d",
+      "name": "维生素D",
+      "type": "drug",
+      "aliases": ["维D"]
+    },
+    "drug_bronchodilator": {
+      "id": "drug_bronchodilator",
+      "name": "支气管扩张剂",
+      "type": "drug",
+      "aliases": ["平喘药"]
+    },
+    "drug_steroid": {
+      "id": "drug_steroid",
+      "name": "糖皮质激素",
+      "type": "drug",
+      "aliases": ["激素"]
+    },
+    "drug_ibuprofen": {
+      "id": "drug_ibuprofen",
+      "name": "布洛芬",
+      "type": "drug",
+      "aliases": ["芬必得"]
+    },
+    "drug_paracetamol": {
+      "id": "drug_paracetamol",
+      "name": "对乙酰氨基酚",
+      "type": "drug",
+      "aliases": ["扑热息痛", "泰诺"]
+    },
+    "drug_aspirin": {
+      "id": "drug_aspirin",
+      "name": "阿司匹林",
+      "type": "drug",
+      "aliases": ["拜阿司匹林"]
+    },
+    "drug_clopidogrel": {
+      "id": "drug_clopidogrel",
+      "name": "氯吡格雷",
+      "type": "drug",
+      "aliases": ["波立维"]
+    },
+    "drug_ramipril": {
+      "id": "drug_ramipril",
+      "name": "雷米普利",
+      "type": "drug",
+      "aliases": ["瑞泰"]
+    },
+    "drug_bisoprolol": {
+      "id": "drug_bisoprolol",
+      "name": "比索洛尔",
+      "type": "drug",
+      "aliases": ["康忻"]
+    },
+    "drug_furosemide": {
+      "id": "drug_furosemide",
+      "name": "呋塞米",
+      "type": "drug",
+      "aliases": ["速尿"]
+    },
+    "drug_spironolactone": {
+      "id": "drug_spironolactone",
+      "name": "螺内酯",
+      "type": "drug",
+      "aliases": ["安体舒通"]
+    },
+    "drug_sitagliptin": {
+      "id": "drug_sitagliptin",
+      "name": "西格列汀",
+      "type": "drug",
+      "aliases": ["捷诺维"]
+    },
+    "drug_glimepiride": {
+      "id": "drug_glimepiride",
+      "name": "格列美脲",
+      "type": "drug",
+      "aliases": ["亚莫利"]
+    },
+    "drug_losartan": {
+      "id": "drug_losartan",
+      "name": "氯沙坦",
+      "type": "drug",
+      "aliases": ["科素亚"]
+    },
+    "drug_telmisartan": {
+      "id": "drug_telmisartan",
+      "name": "替米沙坦",
+      "type": "drug",
+      "aliases": ["美卡素"]
+    },
+    "drug_rosuvastatin": {
+      "id": "drug_rosuvastatin",
+      "name": "瑞舒伐他汀",
+      "type": "drug",
+      "aliases": ["可定"]
+    },
+    "drug_fenofibrate": {
+      "id": "drug_fenofibrate",
+      "name": "非诺贝特",
+      "type": "drug",
+      "aliases": ["力平之"]
+    },
+    "drug_probenecid": {
+      "id": "drug_probenecid",
+      "name": "丙磺舒",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_febuxostat": {
+      "id": "drug_febuxostat",
+      "name": "非布司他",
+      "type": "drug",
+      "aliases": ["菲布力"]
+    },
+    "drug_denosumab": {
+      "id": "drug_denosumab",
+      "name": "地诺单抗",
+      "type": "drug",
+      "aliases": ["普罗力"]
+    },
+    "drug_alendronate": {
+      "id": "drug_alendronate",
+      "name": "阿仑膦酸钠",
+      "type": "drug",
+      "aliases": ["福善美"]
+    },
+    "drug_salbutamol": {
+      "id": "drug_salbutamol",
+      "name": "沙丁胺醇",
+      "type": "drug",
+      "aliases": ["舒喘灵"]
+    },
+    "drug_tiotropium": {
+      "id": "drug_tiotropium",
+      "name": "噻托溴铵",
+      "type": "drug",
+      "aliases": ["思力华"]
+    },
+    "drug_acetylcysteine": {
+      "id": "drug_acetylcysteine",
+      "name": "乙酰半胱氨酸",
+      "type": "drug",
+      "aliases": ["富露施"]
+    },
+    "drug_heparin": {
+      "id": "drug_heparin",
+      "name": "肝素",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_warfarin": {
+      "id": "drug_warfarin",
+      "name": "华法林",
+      "type": "drug",
+      "aliases": ["香豆素"]
+    },
+    "drug_rivaroxaban": {
+      "id": "drug_rivaroxaban",
+      "name": "利伐沙班",
+      "type": "drug",
+      "aliases": ["拜瑞妥"]
+    },
+    "drug_apixaban": {
+      "id": "drug_apixaban",
+      "name": "阿哌沙班",
+      "type": "drug",
+      "aliases": ["艾乐妥"]
+    },
+    "drug_mannitol": {
+      "id": "drug_mannitol",
+      "name": "甘露醇",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_nimodipine": {
+      "id": "drug_nimodipine",
+      "name": "尼莫地平",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_garlicin": {
+      "id": "drug_garlicin",
+      "name": "大蒜素",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_red_yeast_rice": {
+      "id": "drug_red_yeast_rice",
+      "name": "红曲米",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_ginkgo_biloba": {
+      "id": "drug_ginkgo_biloba",
+      "name": "银杏叶提取物",
+      "type": "drug",
+      "aliases": ["金纳多"]
+    },
+    "drug_danshen": {
+      "id": "drug_danshen",
+      "name": "丹参",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_chuanxiong": {
+      "id": "drug_chuanxiong",
+      "name": "川芎",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_shuxuetong": {
+      "id": "drug_shuxuetong",
+      "name": "舒血宁",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_xuesaitong": {
+      "id": "drug_xuesaitong",
+      "name": "血塞通",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_yinchen": {
+      "id": "drug_yinchen",
+      "name": "茵陈",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_zhuling": {
+      "id": "drug_zhuling",
+      "name": "猪苓",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_fuling": {
+      "id": "drug_fuling",
+      "name": "茯苓",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_dihuang": {
+      "id": "drug_dihuang",
+      "name": "地黄",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_huangqi": {
+      "id": "drug_huangqi",
+      "name": "黄芪",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_taizishen": {
+      "id": "drug_taizishen",
+      "name": "太子参",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_renshen": {
+      "id": "drug_renshen",
+      "name": "人参",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_lingzhi": {
+      "id": "drug_lingzhi",
+      "name": "灵芝",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_jiaogulan": {
+      "id": "drug_jiaogulan",
+      "name": "绞股蓝",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_taoren": {
+      "id": "drug_taoren",
+      "name": "桃仁",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_honghua": {
+      "id": "drug_honghua",
+      "name": "红花",
+      "type": "drug",
+      "aliases": []
+    },
+    "disease_cold": {
+      "id": "disease_cold",
+      "name": "感冒",
+      "type": "disease",
+      "aliases": ["普通感冒", "伤风"],
+      "description": "感冒是由病毒引起的上呼吸道感染性疾病，常见症状包括鼻塞、流涕、咳嗽、咽痛等。"
+    },
+    "disease_fever": {
+      "id": "disease_fever",
+      "name": "发热",
+      "type": "disease",
+      "aliases": ["发烧"],
+      "description": "发热是身体对感染、炎症或其他应激状态的一种反应，体温超过37.5℃。"
+    },
+    "disease_headache": {
+      "id": "disease_headache",
+      "name": "头痛",
+      "type": "disease",
+      "aliases": ["头疼"],
+      "description": "头痛是一种常见的头部疼痛症状，可由多种原因引起，如紧张性头痛、偏头痛等。"
+    },
+    "disease_cough": {
+      "id": "disease_cough",
+      "name": "咳嗽",
+      "type": "disease",
+      "aliases": [],
+      "description": "咳嗽是一种保护性反射动作，可清除呼吸道分泌物和异物，常见于呼吸道感染。"
+    },
+    "disease_stomachache": {
+      "id": "disease_stomachache",
+      "name": "胃痛",
+      "type": "disease",
+      "aliases": ["腹痛"],
+      "description": "胃痛是上腹部疼痛的症状，可能由胃炎、胃溃疡、消化不良等多种原因引起。"
+    },
+    "symptom_nasal_congestion": {
+      "id": "symptom_nasal_congestion",
+      "name": "鼻塞",
+      "type": "symptom",
+      "aliases": ["鼻子堵"]
+    },
+    "symptom_rhinorrhea": {
+      "id": "symptom_rhinorrhea",
+      "name": "流涕",
+      "type": "symptom",
+      "aliases": ["流鼻涕"]
+    },
+    "symptom_sore_throat": {
+      "id": "symptom_sore_throat",
+      "name": "咽痛",
+      "type": "symptom",
+      "aliases": ["嗓子疼"]
+    },
+    "symptom_sneezing": {
+      "id": "symptom_sneezing",
+      "name": "打喷嚏",
+      "type": "symptom",
+      "aliases": []
+    },
+    "symptom_chills": {
+      "id": "symptom_chills",
+      "name": "寒战",
+      "type": "symptom",
+      "aliases": ["发抖"]
+    },
+    "symptom_sweating": {
+      "id": "symptom_sweating",
+      "name": "出汗",
+      "type": "symptom",
+      "aliases": ["盗汗", "自汗"]
+    },
+    "symptom_nausea": {
+      "id": "symptom_nausea",
+      "name": "恶心",
+      "type": "symptom",
+      "aliases": ["想吐"]
+    },
+    "symptom_vomiting": {
+      "id": "symptom_vomiting",
+      "name": "呕吐",
+      "type": "symptom",
+      "aliases": ["呕"]
+    },
+    "symptom_diarrhea": {
+      "id": "symptom_diarrhea",
+      "name": "腹泻",
+      "type": "symptom",
+      "aliases": ["拉肚子"]
+    },
+    "symptom_constipation": {
+      "id": "symptom_constipation",
+      "name": "便秘",
+      "type": "symptom",
+      "aliases": ["大便不通"]
+    },
+    "symptom_indigestion": {
+      "id": "symptom_indigestion",
+      "name": "消化不良",
+      "type": "symptom",
+      "aliases": ["胃胀"]
+    },
+    "drug_ganmaoqing": {
+      "id": "drug_ganmaoqing",
+      "name": "感冒清",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_ganmaoling": {
+      "id": "drug_ganmaoling",
+      "name": "感冒灵",
+      "type": "drug",
+      "aliases": ["999感冒灵"]
+    },
+    "drug_xuefengsu": {
+      "id": "drug_xuefengsu",
+      "name": "速效伤风胶囊",
+      "type": "drug",
+      "aliases": ["伤风胶囊"]
+    },
+    "drug_lianhuaqingwen": {
+      "id": "drug_lianhuaqingwen",
+      "name": "连花清瘟",
+      "type": "drug",
+      "aliases": ["连花清瘟胶囊"]
+    },
+    "drug_yinqiaojiedu": {
+      "id": "drug_yinqiaojiedu",
+      "name": "银翘解毒",
+      "type": "drug",
+      "aliases": ["银翘解毒片"]
+    },
+    "drug_chuanbei": {
+      "id": "drug_chuanbei",
+      "name": "川贝枇杷膏",
+      "type": "drug",
+      "aliases": ["川贝"]
+    },
+    "drug_peimin": {
+      "id": "drug_peimin",
+      "name": "川贝母",
+      "type": "drug",
+      "aliases": ["贝母"]
+    },
+    "drug_suanning": {
+      "id": "drug_suanning",
+      "name": "复方甘草片",
+      "type": "drug",
+      "aliases": ["甘草片"]
+    },
+    "drug_muxiang": {
+      "id": "drug_muxiang",
+      "name": "木香顺气丸",
+      "type": "drug",
+      "aliases": ["顺气丸"]
+    },
+    "drug_weilingxian": {
+      "id": "drug_weilingxian",
+      "name": "威灵仙",
+      "type": "drug",
+      "aliases": []
+    },
+    "drug_baihuasheshe": {
+      "id": "drug_baihuasheshe",
+      "name": "白花蛇舌草",
+      "type": "drug",
+      "aliases": ["蛇舌草"]
+    },
+    "disease_allergy": {
+      "id": "disease_allergy",
+      "name": "过敏",
+      "type": "disease",
+      "aliases": ["过敏性疾病"],
+      "description": "过敏是免疫系统对无害物质产生异常反应的疾病，常见类型包括过敏性鼻炎、荨麻疹等。"
+    },
+    "disease_eczema": {
+      "id": "disease_eczema",
+      "name": "湿疹",
+      "type": "disease",
+      "aliases": [],
+      "description": "湿疹是一种常见的炎症性皮肤病，表现为皮肤瘙痒、红肿、渗出等症状。"
+    },
+    "disease_psoriasis": {
+      "id": "disease_psoriasis",
+      "name": "银屑病",
+      "type": "disease",
+      "aliases": ["牛皮癣"],
+      "description": "银屑病是一种慢性炎症性皮肤病，特征是红斑、鳞屑和瘙痒。"
+    },
+    "disease_acne": {
+      "id": "disease_acne",
+      "name": "痤疮",
+      "type": "disease",
+      "aliases": ["青春痘", "痘痘"],
+      "description": "痤疮是一种毛囊皮脂腺的慢性炎症性疾病，常见于青少年面部。"
+    },
+    "symptom_pruritus": {
+      "id": "symptom_pruritus",
+      "name": "瘙痒",
+      "type": "symptom",
+      "aliases": ["痒"]
+    },
+    "symptom_erythema": {
+      "id": "symptom_erythema",
+      "name": "红斑",
+      "type": "symptom",
+      "aliases": ["红疹"]
+    },
+    "symptom_scales": {
+      "id": "symptom_scales",
+      "name": "鳞屑",
+      "type": "symptom",
+      "aliases": ["皮屑"]
+    },
+    "symptom_blisters": {
+      "id": "symptom_blisters",
+      "name": "水疱",
+      "type": "symptom",
+      "aliases": ["水泡"]
+    },
+    "symptom_urticaria": {
+      "id": "symptom_urticaria",
+      "name": "荨麻疹",
+      "type": "symptom",
+      "aliases": ["风疹块"]
+    },
+    "drug_cetirizine": {
+      "id": "drug_cetirizine",
+      "name": "西替利嗪",
+      "type": "drug",
+      "aliases": ["仙特明"]
+    },
+    "drug_loratadine": {
+      "id": "drug_loratadine",
+      "name": "氯雷他定",
+      "type": "drug",
+      "aliases": ["开瑞坦"]
+    },
+    "drug_montelukast": {
+      "id": "drug_montelukast",
+      "name": "孟鲁司特",
+      "type": "drug",
+      "aliases": ["顺尔宁"]
+    },
+    "drug_topical_steroid": {
+      "id": "drug_topical_steroid",
+      "name": "外用激素药膏",
+      "type": "drug",
+      "aliases": ["皮质类固醇药膏"]
+    },
+    "drug_calcipotriol": {
+      "id": "drug_calcipotriol",
+      "name": "卡泊三醇",
+      "type": "drug",
+      "aliases": ["达力士"]
+    },
+    "drug_isotretinoin": {
+      "id": "drug_isotretinoin",
+      "name": "异维A酸",
+      "type": "drug",
+      "aliases": ["泰尔丝"]
+    },
+    "drug_adapalene": {
+      "id": "drug_adapalene",
+      "name": "阿达帕林",
+      "type": "drug",
+      "aliases": ["达芙文"]
+    }
+  },
+  "relations": [
+    {"source": "disease_hypertension", "target": "symptom_headache", "type": "症状"},
+    {"source": "disease_hypertension", "target": "symptom_dizziness", "type": "症状"},
+    {"source": "disease_hypertension", "target": "symptom_chest_pain", "type": "症状"},
+    {"source": "disease_hypertension", "target": "symptom_palpitations", "type": "症状"},
+    {"source": "disease_hypertension", "target": "symptom_fatigue", "type": "症状"},
+    {"source": "disease_hypertension", "target": "symptom_blurred_vision", "type": "症状"},
+    {"source": "disease_hypertension", "target": "symptom_numbness", "type": "症状"},
+    {"source": "disease_hypertension", "target": "symptom_swelling", "type": "症状"},
+    {"source": "disease_hypertension", "target": "drug_amlodipine", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "drug_lisinopril", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "drug_ramipril", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "drug_bisoprolol", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "drug_losartan", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "drug_telmisartan", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "drug_furosemide", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "drug_spironolactone", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "disease_coronary_heart", "type": "并发症"},
+    {"source": "disease_hypertension", "target": "disease_stroke", "type": "并发症"},
+    {"source": "disease_hypertension", "target": "disease_ckd", "type": "并发症"},
+    {"source": "disease_diabetes", "target": "symptom_polyuria", "type": "症状"},
+    {"source": "disease_diabetes", "target": "symptom_polydipsia", "type": "症状"},
+    {"source": "disease_diabetes", "target": "symptom_polyphagia", "type": "症状"},
+    {"source": "disease_diabetes", "target": "symptom_weight_loss", "type": "症状"},
+    {"source": "disease_diabetes", "target": "symptom_fatigue", "type": "症状"},
+    {"source": "disease_diabetes", "target": "symptom_blurred_vision", "type": "症状"},
+    {"source": "disease_diabetes", "target": "symptom_numbness", "type": "症状"},
+    {"source": "disease_diabetes", "target": "symptom_swelling", "type": "症状"},
+    {"source": "disease_diabetes", "target": "drug_metformin", "type": "常用药物"},
+    {"source": "disease_diabetes", "target": "drug_insulin", "type": "常用药物"},
+    {"source": "disease_diabetes", "target": "drug_sitagliptin", "type": "常用药物"},
+    {"source": "disease_diabetes", "target": "drug_glimepiride", "type": "常用药物"},
+    {"source": "disease_diabetes", "target": "disease_hypertension", "type": "并发症"},
+    {"source": "disease_diabetes", "target": "disease_stroke", "type": "并发症"},
+    {"source": "disease_diabetes", "target": "disease_ckd", "type": "并发症"},
+    {"source": "disease_diabetes", "target": "disease_fatty_liver", "type": "并发症"},
+    {"source": "disease_coronary_heart", "target": "symptom_chest_pain", "type": "症状"},
+    {"source": "disease_coronary_heart", "target": "symptom_palpitations", "type": "症状"},
+    {"source": "disease_coronary_heart", "target": "symptom_breathlessness", "type": "症状"},
+    {"source": "disease_coronary_heart", "target": "symptom_dizziness", "type": "症状"},
+    {"source": "disease_coronary_heart", "target": "symptom_fatigue", "type": "症状"},
+    {"source": "disease_coronary_heart", "target": "drug_aspirin", "type": "常用药物"},
+    {"source": "disease_coronary_heart", "target": "drug_clopidogrel", "type": "常用药物"},
+    {"source": "disease_coronary_heart", "target": "drug_atorvastatin", "type": "常用药物"},
+    {"source": "disease_coronary_heart", "target": "drug_bisoprolol", "type": "常用药物"},
+    {"source": "disease_coronary_heart", "target": "drug_amlodipine", "type": "常用药物"},
+    {"source": "disease_coronary_heart", "target": "disease_hypertension", "type": "并发症"},
+    {"source": "disease_coronary_heart", "target": "disease_stroke", "type": "并发症"},
+    {"source": "disease_stroke", "target": "symptom_headache", "type": "症状"},
+    {"source": "disease_stroke", "target": "symptom_numbness", "type": "症状"},
+    {"source": "disease_stroke", "target": "symptom_blurred_vision", "type": "症状"},
+    {"source": "disease_stroke", "target": "symptom_breathlessness", "type": "症状"},
+    {"source": "disease_stroke", "target": "symptom_palpitations", "type": "症状"},
+    {"source": "disease_stroke", "target": "drug_aspirin", "type": "常用药物"},
+    {"source": "disease_stroke", "target": "drug_clopidogrel", "type": "常用药物"},
+    {"source": "disease_stroke", "target": "drug_mannitol", "type": "常用药物"},
+    {"source": "disease_stroke", "target": "drug_nimodipine", "type": "常用药物"},
+    {"source": "disease_stroke", "target": "drug_heparin", "type": "常用药物"},
+    {"source": "disease_stroke", "target": "disease_hypertension", "type": "并发症"},
+    {"source": "disease_hyperlipidemia", "target": "symptom_fatigue", "type": "症状"},
+    {"source": "disease_hyperlipidemia", "target": "symptom_xanthoma", "type": "症状"},
+    {"source": "disease_hyperlipidemia", "target": "drug_simvastatin", "type": "常用药物"},
+    {"source": "disease_hyperlipidemia", "target": "drug_atorvastatin", "type": "常用药物"},
+    {"source": "disease_hyperlipidemia", "target": "drug_rosuvastatin", "type": "常用药物"},
+    {"source": "disease_hyperlipidemia", "target": "drug_fenofibrate", "type": "常用药物"},
+    {"source": "disease_hyperlipidemia", "target": "disease_coronary_heart", "type": "并发症"},
+    {"source": "disease_hyperlipidemia", "target": "disease_stroke", "type": "并发症"},
+    {"source": "disease_hyperlipidemia", "target": "disease_fatty_liver", "type": "并发症"},
+    {"source": "disease_gout", "target": "symptom_joint_pain", "type": "症状"},
+    {"source": "disease_gout", "target": "symptom_swelling", "type": "症状"},
+    {"source": "disease_gout", "target": "symptom_redness", "type": "症状"},
+    {"source": "disease_gout", "target": "drug_allopurinol", "type": "常用药物"},
+    {"source": "disease_gout", "target": "drug_colchicine", "type": "常用药物"},
+    {"source": "disease_gout", "target": "drug_probenecid", "type": "常用药物"},
+    {"source": "disease_gout", "target": "drug_febuxostat", "type": "常用药物"},
+    {"source": "disease_gout", "target": "disease_ckd", "type": "并发症"},
+    {"source": "disease_osteoporosis", "target": "symptom_back_pain", "type": "症状"},
+    {"source": "disease_osteoporosis", "target": "symptom_bone_pain", "type": "症状"},
+    {"source": "disease_osteoporosis", "target": "symptom_fracture", "type": "症状"},
+    {"source": "disease_osteoporosis", "target": "drug_calcium", "type": "常用药物"},
+    {"source": "disease_osteoporosis", "target": "drug_vitamin_d", "type": "常用药物"},
+    {"source": "disease_osteoporosis", "target": "drug_alendronate", "type": "常用药物"},
+    {"source": "disease_osteoporosis", "target": "drug_denosumab", "type": "常用药物"},
+    {"source": "disease_copd", "target": "symptom_cough", "type": "症状"},
+    {"source": "disease_copd", "target": "symptom_breathlessness", "type": "症状"},
+    {"source": "disease_copd", "target": "symptom_sputum", "type": "症状"},
+    {"source": "disease_copd", "target": "drug_salbutamol", "type": "常用药物"},
+    {"source": "disease_copd", "target": "drug_tiotropium", "type": "常用药物"},
+    {"source": "disease_copd", "target": "drug_bronchodilator", "type": "常用药物"},
+    {"source": "disease_copd", "target": "drug_steroid", "type": "常用药物"},
+    {"source": "disease_copd", "target": "drug_acetylcysteine", "type": "常用药物"},
+    {"source": "disease_fatty_liver", "target": "symptom_fatigue", "type": "症状"},
+    {"source": "disease_fatty_liver", "target": "symptom_right_upper_abdominal_pain", "type": "症状"},
+    {"source": "disease_fatty_liver", "target": "symptom_jaundice", "type": "症状"},
+    {"source": "disease_fatty_liver", "target": "disease_diabetes", "type": "并发症"},
+    {"source": "disease_fatty_liver", "target": "disease_hyperlipidemia", "type": "并发症"},
+    {"source": "disease_ckd", "target": "symptom_fatigue", "type": "症状"},
+    {"source": "disease_ckd", "target": "symptom_swelling", "type": "症状"},
+    {"source": "disease_ckd", "target": "symptom_oliguria", "type": "症状"},
+    {"source": "disease_ckd", "target": "symptom_hematuria", "type": "症状"},
+    {"source": "disease_ckd", "target": "symptom_back_pain", "type": "症状"},
+    {"source": "disease_ckd", "target": "drug_furosemide", "type": "常用药物"},
+    {"source": "disease_ckd", "target": "drug_spironolactone", "type": "常用药物"},
+    {"source": "disease_cold", "target": "symptom_headache", "type": "症状"},
+    {"source": "disease_cold", "target": "symptom_nasal_congestion", "type": "症状"},
+    {"source": "disease_cold", "target": "symptom_rhinorrhea", "type": "症状"},
+    {"source": "disease_cold", "target": "symptom_sore_throat", "type": "症状"},
+    {"source": "disease_cold", "target": "symptom_cough", "type": "症状"},
+    {"source": "disease_cold", "target": "symptom_sneezing", "type": "症状"},
+    {"source": "disease_cold", "target": "symptom_fatigue", "type": "症状"},
+    {"source": "disease_cold", "target": "drug_ganmaoqing", "type": "常用药物"},
+    {"source": "disease_cold", "target": "drug_ganmaoling", "type": "常用药物"},
+    {"source": "disease_cold", "target": "drug_xuefengsu", "type": "常用药物"},
+    {"source": "disease_cold", "target": "drug_lianhuaqingwen", "type": "常用药物"},
+    {"source": "disease_cold", "target": "drug_yinqiaojiedu", "type": "常用药物"},
+    {"source": "disease_fever", "target": "symptom_chills", "type": "症状"},
+    {"source": "disease_fever", "target": "symptom_sweating", "type": "症状"},
+    {"source": "disease_fever", "target": "symptom_fatigue", "type": "症状"},
+    {"source": "disease_fever", "target": "drug_ibuprofen", "type": "常用药物"},
+    {"source": "disease_fever", "target": "drug_paracetamol", "type": "常用药物"},
+    {"source": "disease_headache", "target": "symptom_headache", "type": "症状"},
+    {"source": "disease_headache", "target": "symptom_dizziness", "type": "症状"},
+    {"source": "disease_headache", "target": "drug_ibuprofen", "type": "常用药物"},
+    {"source": "disease_headache", "target": "drug_paracetamol", "type": "常用药物"},
+    {"source": "disease_cough", "target": "symptom_cough", "type": "症状"},
+    {"source": "disease_cough", "target": "symptom_phlegm", "type": "症状"},
+    {"source": "disease_cough", "target": "drug_chuanbei", "type": "常用药物"},
+    {"source": "disease_cough", "target": "drug_suanning", "type": "常用药物"},
+    {"source": "disease_stomachache", "target": "symptom_nausea", "type": "症状"},
+    {"source": "disease_stomachache", "target": "symptom_vomiting", "type": "症状"},
+    {"source": "disease_stomachache", "target": "symptom_diarrhea", "type": "症状"},
+    {"source": "disease_stomachache", "target": "symptom_constipation", "type": "症状"},
+    {"source": "disease_stomachache", "target": "symptom_indigestion", "type": "症状"},
+    {"source": "disease_stomachache", "target": "drug_muxiang", "type": "常用药物"},
+    {"source": "disease_allergy", "target": "symptom_pruritus", "type": "症状"},
+    {"source": "disease_allergy", "target": "symptom_urticaria", "type": "症状"},
+    {"source": "disease_allergy", "target": "symptom_erythema", "type": "症状"},
+    {"source": "disease_allergy", "target": "drug_cetirizine", "type": "常用药物"},
+    {"source": "disease_allergy", "target": "drug_loratadine", "type": "常用药物"},
+    {"source": "disease_allergy", "target": "drug_montelukast", "type": "常用药物"},
+    {"source": "disease_eczema", "target": "symptom_pruritus", "type": "症状"},
+    {"source": "disease_eczema", "target": "symptom_erythema", "type": "症状"},
+    {"source": "disease_eczema", "target": "symptom_blisters", "type": "症状"},
+    {"source": "disease_eczema", "target": "drug_topical_steroid", "type": "常用药物"},
+    {"source": "disease_psoriasis", "target": "symptom_pruritus", "type": "症状"},
+    {"source": "disease_psoriasis", "target": "symptom_erythema", "type": "症状"},
+    {"source": "disease_psoriasis", "target": "symptom_scales", "type": "症状"},
+    {"source": "disease_psoriasis", "target": "drug_calcipotriol", "type": "常用药物"},
+    {"source": "disease_psoriasis", "target": "drug_topical_steroid", "type": "常用药物"},
+    {"source": "disease_acne", "target": "symptom_erythema", "type": "症状"},
+    {"source": "disease_acne", "target": "symptom_pimples", "type": "症状"},
+    {"source": "disease_acne", "target": "drug_isotretinoin", "type": "常用药物"},
+    {"source": "disease_acne", "target": "drug_adapalene", "type": "常用药物"},
+    {"source": "disease_hypertension", "target": "drug_danshen", "type": "中药"},
+    {"source": "disease_hypertension", "target": "drug_chuanxiong", "type": "中药"},
+    {"source": "disease_hypertension", "target": "drug_ginkgo_biloba", "type": "中药"},
+    {"source": "disease_coronary_heart", "target": "drug_danshen", "type": "中药"},
+    {"source": "disease_coronary_heart", "target": "drug_shuxuetong", "type": "中药"},
+    {"source": "disease_coronary_heart", "target": "drug_xuesaitong", "type": "中药"},
+    {"source": "disease_coronary_heart", "target": "drug_taoren", "type": "中药"},
+    {"source": "disease_coronary_heart", "target": "drug_honghua", "type": "中药"},
+    {"source": "disease_stroke", "target": "drug_ginkgo_biloba", "type": "中药"},
+    {"source": "disease_stroke", "target": "drug_shuxuetong", "type": "中药"},
+    {"source": "disease_stroke", "target": "drug_xuesaitong", "type": "中药"},
+    {"source": "disease_fatty_liver", "target": "drug_yinchen", "type": "中药"},
+    {"source": "disease_fatty_liver", "target": "drug_zhuling", "type": "中药"},
+    {"source": "disease_fatty_liver", "target": "drug_fuling", "type": "中药"},
+    {"source": "disease_ckd", "target": "drug_dihuang", "type": "中药"},
+    {"source": "disease_ckd", "target": "drug_huangqi", "type": "中药"},
+    {"source": "disease_ckd", "target": "drug_taizishen", "type": "中药"},
+    {"source": "disease_gout", "target": "drug_baihuasheshe", "type": "中药"},
+    {"source": "disease_gout", "target": "drug_weilingxian", "type": "中药"},
+    {"source": "disease_cold", "target": "drug_yinqiaojiedu", "type": "中药"},
+    {"source": "disease_cold", "target": "drug_lianhuaqingwen", "type": "中药"},
+    {"source": "disease_allergy", "target": "drug_lingzhi", "type": "中药"},
+    {"source": "disease_allergy", "target": "drug_jiaogulan", "type": "中药"},
+    {"source": "disease_hyperlipidemia", "target": "drug_garlicin", "type": "中药"},
+    {"source": "disease_hyperlipidemia", "target": "drug_red_yeast_rice", "type": "中药"},
+    {"source": "disease_hyperlipidemia", "target": "drug_ginkgo_biloba", "type": "中药"},
+    {"source": "disease_diabetes", "target": "drug_renshen", "type": "中药"},
+    {"source": "disease_diabetes", "target": "drug_huangqi", "type": "中药"},
+    {"source": "disease_diabetes", "target": "drug_taizishen", "type": "中药"},
+    {"source": "disease_osteoporosis", "target": "drug_huangqi", "type": "中药"},
+    {"source": "disease_osteoporosis", "target": "drug_dihuang", "type": "中药"}
+  ]
+}

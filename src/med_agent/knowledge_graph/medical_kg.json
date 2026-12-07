@@ -1,0 +1,306 @@
+{
+  "entities": {
+    "d_hypertension": {
+      "id": "d_hypertension",
+      "name": "高血压",
+      "type": "disease",
+      "aliases": ["原发性高血压", "高血压病"],
+      "description": "以体循环动脉压升高为主要临床表现的心血管综合征，收缩压≥140mmHg和/或舒张压≥90mmHg",
+      "category": "心血管疾病"
+    },
+    "d_diabetes": {
+      "id": "d_diabetes",
+      "name": "糖尿病",
+      "type": "disease",
+      "aliases": ["2型糖尿病", "消渴症"],
+      "description": "以高血糖为特征的代谢性疾病，空腹血糖≥7.0mmol/L或餐后2小时血糖≥11.1mmol/L",
+      "category": "内分泌疾病"
+    },
+    "d_coronary_heart": {
+      "id": "d_coronary_heart",
+      "name": "冠心病",
+      "type": "disease",
+      "aliases": ["冠状动脉粥样硬化性心脏病", "缺血性心脏病"],
+      "description": "冠状动脉粥样硬化导致心肌缺血缺氧而引起的心脏病",
+      "category": "心血管疾病"
+    },
+    "d_cold": {
+      "id": "d_cold",
+      "name": "感冒",
+      "type": "disease",
+      "aliases": ["上呼吸道感染", "伤风"],
+      "description": "由病毒引起的上呼吸道急性感染，是最常见的呼吸道疾病",
+      "category": "呼吸系统疾病"
+    },
+    "d_gastritis": {
+      "id": "d_gastritis",
+      "name": "胃炎",
+      "type": "disease",
+      "aliases": ["慢性胃炎", "急性胃炎"],
+      "description": "胃黏膜的炎症性病变，分为急性和慢性两种",
+      "category": "消化系统疾病"
+    },
+    "d_hyperlipidemia": {
+      "id": "d_hyperlipidemia",
+      "name": "高血脂",
+      "type": "disease",
+      "aliases": ["高脂血症", "血脂异常"],
+      "description": "血液中脂质（胆固醇、甘油三酯等）水平异常升高",
+      "category": "代谢疾病"
+    },
+    "s_headache": {
+      "id": "s_headache",
+      "name": "头痛",
+      "type": "symptom",
+      "aliases": ["头疼", "头部疼痛"],
+      "description": "头部任何部位的疼痛感"
+    },
+    "s_dizziness": {
+      "id": "s_dizziness",
+      "name": "头晕",
+      "type": "symptom",
+      "aliases": ["眩晕", "头昏"],
+      "description": "感觉自身或周围物体旋转或不稳"
+    },
+    "s_palpitation": {
+      "id": "s_palpitation",
+      "name": "心悸",
+      "type": "symptom",
+      "aliases": ["心慌", "心跳感"],
+      "description": "自觉心跳或心慌的感觉"
+    },
+    "s_chest_pain": {
+      "id": "s_chest_pain",
+      "name": "胸痛",
+      "type": "symptom",
+      "aliases": ["胸闷", "胸部疼痛"],
+      "description": "胸部任何部位的疼痛或不适感"
+    },
+    "s_fatigue": {
+      "id": "s_fatigue",
+      "name": "乏力",
+      "type": "symptom",
+      "aliases": ["疲劳", "疲倦"],
+      "description": "体力或精力明显下降的感觉"
+    },
+    "s_polyuria": {
+      "id": "s_polyuria",
+      "name": "多尿",
+      "type": "symptom",
+      "aliases": ["尿频", "尿量增多"],
+      "description": "尿量异常增多"
+    },
+    "s_polydipsia": {
+      "id": "s_polydipsia",
+      "name": "多饮",
+      "type": "symptom",
+      "aliases": ["口渴", "喝水多"],
+      "description": "异常口渴，饮水量增多"
+    },
+    "s_polyphagia": {
+      "id": "s_polyphagia",
+      "name": "多食",
+      "type": "symptom",
+      "aliases": ["食欲亢进", "吃得多"],
+      "description": "食欲异常旺盛，食量增多"
+    },
+    "s_fever": {
+      "id": "s_fever",
+      "name": "发热",
+      "type": "symptom",
+      "aliases": ["发烧", "体温升高"],
+      "description": "体温超过正常范围（>37.3°C）"
+    },
+    "s_cough": {
+      "id": "s_cough",
+      "name": "咳嗽",
+      "type": "symptom",
+      "aliases": ["咳"],
+      "description": "呼吸道受到刺激后的反射性排气动作"
+    },
+    "s_sore_throat": {
+      "id": "s_sore_throat",
+      "name": "咽痛",
+      "type": "symptom",
+      "aliases": ["喉咙痛", "咽喉痛"],
+      "description": "咽喉部位的疼痛或不适"
+    },
+    "s_nasal_congestion": {
+      "id": "s_nasal_congestion",
+      "name": "鼻塞",
+      "type": "symptom",
+      "aliases": ["鼻子不通", "流鼻涕"],
+      "description": "鼻腔通气不畅"
+    },
+    "s_stomachache": {
+      "id": "s_stomachache",
+      "name": "胃痛",
+      "type": "symptom",
+      "aliases": ["胃疼", "上腹痛"],
+      "description": "上腹部（胃区）疼痛"
+    },
+    "s_nausea": {
+      "id": "s_nausea",
+      "name": "恶心",
+      "type": "symptom",
+      "aliases": ["反胃", "想吐"],
+      "description": "有呕吐的感觉"
+    },
+    "s_bloating": {
+      "id": "s_bloating",
+      "name": "腹胀",
+      "type": "symptom",
+      "aliases": ["肚子胀", "腹胀"],
+      "description": "腹部胀满不适"
+    },
+    "drug_amlodipine": {
+      "id": "drug_amlodipine",
+      "name": "氨氯地平",
+      "type": "drug",
+      "aliases": ["Amlodipine", "络活喜"],
+      "description": "钙通道阻滞剂，用于高血压和冠心病治疗",
+      "dosage": "5mg，每日一次",
+      "side_effects": ["踝部水肿", "面部潮红", "头痛"]
+    },
+    "drug_valsartan": {
+      "id": "drug_valsartan",
+      "name": "缬沙坦",
+      "type": "drug",
+      "aliases": ["Valsartan", "代文"],
+      "description": "血管紧张素II受体拮抗剂，用于高血压和心力衰竭",
+      "dosage": "80mg，每日一次",
+      "side_effects": ["血钾升高", "肾功能影响"]
+    },
+    "drug_metformin": {
+      "id": "drug_metformin",
+      "name": "二甲双胍",
+      "type": "drug",
+      "aliases": ["Metformin", "格华止"],
+      "description": "双胍类降糖药，2型糖尿病一线用药",
+      "dosage": "500mg，每日2-3次，餐中或餐后服用",
+      "side_effects": ["胃肠道不适", "乳酸酸中毒（罕见）"]
+    },
+    "drug_atorvastatin": {
+      "id": "drug_atorvastatin",
+      "name": "阿托伐他汀",
+      "type": "drug",
+      "aliases": ["Atorvastatin", "立普妥"],
+      "description": "他汀类降脂药，用于高胆固醇血症和心血管疾病预防",
+      "dosage": "10-20mg，每日一次",
+      "side_effects": ["肝功能异常", "肌肉酸痛"]
+    },
+    "drug_metoprolol": {
+      "id": "drug_metoprolol",
+      "name": "美托洛尔",
+      "type": "drug",
+      "aliases": ["Metoprolol", "倍他乐克"],
+      "description": "β受体阻滞剂，用于高血压、心绞痛、心律失常",
+      "dosage": "25-50mg，每日1-2次",
+      "side_effects": ["心动过缓", "疲劳"]
+    },
+    "drug_ibuprofen": {
+      "id": "drug_ibuprofen",
+      "name": "布洛芬",
+      "type": "drug",
+      "aliases": ["Ibuprofen", "芬必得"],
+      "description": "非甾体抗炎药，用于发热、疼痛、炎症",
+      "dosage": "200-400mg，每6-8小时一次",
+      "side_effects": ["胃肠道不适", "胃溃疡风险"]
+    },
+    "drug_paracetamol": {
+      "id": "drug_paracetamol",
+      "name": "对乙酰氨基酚",
+      "type": "drug",
+      "aliases": ["Paracetamol", "扑热息痛", "泰诺"],
+      "description": "解热镇痛药，用于发热和轻中度疼痛",
+      "dosage": "500mg，每4-6小时一次，每日不超过4g",
+      "side_effects": ["肝功能损害（过量时）"]
+    },
+    "drug_nitroglycerin": {
+      "id": "drug_nitroglycerin",
+      "name": "硝酸甘油",
+      "type": "drug",
+      "aliases": ["Nitroglycerin"],
+      "description": "血管扩张剂，用于心绞痛急性发作",
+      "dosage": "0.5mg舌下含服",
+      "side_effects": ["头痛", "低血压", "面部潮红"]
+    },
+    "exam_blood_pressure": {
+      "id": "exam_blood_pressure",
+      "name": "血压测量",
+      "type": "examination",
+      "aliases": ["测血压"],
+      "description": "测量收缩压和舒张压"
+    },
+    "exam_blood_glucose": {
+      "id": "exam_blood_glucose",
+      "name": "血糖检测",
+      "type": "examination",
+      "aliases": ["测血糖", "空腹血糖"],
+      "description": "检测血液中葡萄糖水平"
+    },
+    "exam_ecg": {
+      "id": "exam_ecg",
+      "name": "心电图",
+      "type": "examination",
+      "aliases": ["ECG", "EKG"],
+      "description": "记录心脏电活动"
+    },
+    "exam_blood_lipid": {
+      "id": "exam_blood_lipid",
+      "name": "血脂检测",
+      "type": "examination",
+      "aliases": ["查血脂", "胆固醇检测"],
+      "description": "检测血液中胆固醇和甘油三酯水平"
+    },
+    "exam_hba1c": {
+      "id": "exam_hba1c",
+      "name": "糖化血红蛋白",
+      "type": "examination",
+      "aliases": ["HbA1c"],
+      "description": "反映近2-3个月平均血糖水平"
+    }
+  },
+  "relations": [
+    {"source": "d_hypertension", "target": "s_headache", "type": "has_symptom"},
+    {"source": "d_hypertension", "target": "s_dizziness", "type": "has_symptom"},
+    {"source": "d_hypertension", "target": "s_palpitation", "type": "has_symptom"},
+    {"source": "d_hypertension", "target": "s_fatigue", "type": "has_symptom"},
+    {"source": "d_hypertension", "target": "drug_amlodipine", "type": "treated_by"},
+    {"source": "d_hypertension", "target": "drug_valsartan", "type": "treated_by"},
+    {"source": "d_hypertension", "target": "drug_metoprolol", "type": "treated_by"},
+    {"source": "d_hypertension", "target": "exam_blood_pressure", "type": "requires_exam"},
+
+    {"source": "d_diabetes", "target": "s_polyuria", "type": "has_symptom"},
+    {"source": "d_diabetes", "target": "s_polydipsia", "type": "has_symptom"},
+    {"source": "d_diabetes", "target": "s_polyphagia", "type": "has_symptom"},
+    {"source": "d_diabetes", "target": "s_fatigue", "type": "has_symptom"},
+    {"source": "d_diabetes", "target": "drug_metformin", "type": "treated_by"},
+    {"source": "d_diabetes", "target": "exam_blood_glucose", "type": "requires_exam"},
+    {"source": "d_diabetes", "target": "exam_hba1c", "type": "requires_exam"},
+
+    {"source": "d_coronary_heart", "target": "s_chest_pain", "type": "has_symptom"},
+    {"source": "d_coronary_heart", "target": "s_palpitation", "type": "has_symptom"},
+    {"source": "d_coronary_heart", "target": "s_fatigue", "type": "has_symptom"},
+    {"source": "d_coronary_heart", "target": "s_dizziness", "type": "has_symptom"},
+    {"source": "d_coronary_heart", "target": "drug_nitroglycerin", "type": "treated_by"},
+    {"source": "d_coronary_heart", "target": "drug_metoprolol", "type": "treated_by"},
+    {"source": "d_coronary_heart", "target": "drug_atorvastatin", "type": "treated_by"},
+    {"source": "d_coronary_heart", "target": "exam_ecg", "type": "requires_exam"},
+
+    {"source": "d_cold", "target": "s_fever", "type": "has_symptom"},
+    {"source": "d_cold", "target": "s_cough", "type": "has_symptom"},
+    {"source": "d_cold", "target": "s_sore_throat", "type": "has_symptom"},
+    {"source": "d_cold", "target": "s_nasal_congestion", "type": "has_symptom"},
+    {"source": "d_cold", "target": "s_headache", "type": "has_symptom"},
+    {"source": "d_cold", "target": "drug_paracetamol", "type": "treated_by"},
+    {"source": "d_cold", "target": "drug_ibuprofen", "type": "treated_by"},
+
+    {"source": "d_gastritis", "target": "s_stomachache", "type": "has_symptom"},
+    {"source": "d_gastritis", "target": "s_nausea", "type": "has_symptom"},
+    {"source": "d_gastritis", "target": "s_bloating", "type": "has_symptom"},
+
+    {"source": "d_hyperlipidemia", "target": "drug_atorvastatin", "type": "treated_by"},
+    {"source": "d_hyperlipidemia", "target": "exam_blood_lipid", "type": "requires_exam"}
+  ]
+}

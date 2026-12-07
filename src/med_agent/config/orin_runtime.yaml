@@ -1,0 +1,84 @@
+# Orin / edge runtime assembly (inspired by inexus system.yaml — soft realtime only).
+# Consumed by launch + scripts/with_affinity.sh via MED_AGENT_AFFINITY_* env.
+
+system:
+  name: med-agent
+  architecture: cerebellum_cerebrum_dual_loop
+  contract: docs/agent_runtime_contract.md
+
+# Default launch profile when not overridden: voice | vision | full
+default_profile: voice
+
+# Soft CPU isolation (taskset). Not PREEMPT_RT / isolcpus.
+cpu_affinity:
+  enabled: true
+  # Maps role → cores. Override with MED_AGENT_AFFINITY_<role>.
+  orin_nano_6:
+    asr: "0-1"
+    tts: "2"
+    agent: "3"
+    web: "3"
+    llama: "4-5"
+    vision: "4"
+    rag: "5"
+  orin_nano_4:
+    asr: "0"
+    tts: "1"
+    agent: "2"
+    web: "2"
+    llama: "3"
+    vision: "3"
+    rag: "3"
+  # WSL / desktop (≥8): still isolate voice from LLM helpers
+  desktop_8:
+    asr: "0-1"
+    tts: "2"
+    agent: "3"
+    web: "3"
+    llama: "4-7"
+    vision: "4-5"
+    rag: "6-7"
+
+nice:
+  asr: -5
+  tts: -5
+  agent: 0
+  web: 5
+  llama: 5
+  vision: 5
+  rag: 10
+
+llama:
+  threads: 2          # keep CPU helpers on llama cores
+  n_gpu_layers: 24
+  ctx_size: 2048
+
+web_control:
+  enabled: true
+  ttl_sec: 30         # ControlSession lease (browser exclusive write)
+
+session:
+  # SessionPhase values — see agent_runtime_contract.md
+  phases: [idle, listening, thinking, speaking, error]
+
+# L2 deep idle — stop llama-server + cloud-first after prolonged idle
+power:
+  l2_enabled: true
+  deep_idle_sec: 600        # 10 min no interaction → deep_idle
+  stop_llama_on_deep_idle: true
+  cloud_first_on_deep_idle: true
+  slow_poll_on_deep_idle: true
+  llama_host: "127.0.0.1"
+  llama_port: 9099
+
+telemetry:
+  enabled: true
+  ring_size: 64
+
+profiles:
+  voice:
+    nodes: [asr, agent, tts, web]
+  vision:
+    nodes: [asr, agent, tts, web, vision]
+  full:
+    nodes: [asr, agent, tts, web, vision, rag, ota]
