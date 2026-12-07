@@ -1,0 +1,44 @@
+{
+  "device": "192.168.0.100",
+  "first_prompt": "请用六句话介绍睡眠环境、睡前习惯以及改善睡眠的方法。",
+  "interrupt_prompt": "提醒我喝水。",
+  "test": "synthetic voice barge-in during local answer playback",
+  "first_playback_observed": true,
+  "first_turn_id": "e56df3f0f7f749dfacca9b51c1989949",
+  "first_output_source": "synthetic long speech through production Piper TTS",
+  "first_asr_texts": [
+    "请 用 六 去 化解 烧 睡眠 环境 睡前 习惯 以及 改善 睡眠 的 方法"
+  ],
+  "interrupt_sent_during_playback_ms": 10097.79,
+  "interrupt_texts": [
+    "提醒 我 喝水"
+  ],
+  "playback_events": [
+    {
+      "status": "stopped",
+      "turn_id": "e56df3f0f7f749dfacca9b51c1989949"
+    },
+    {
+      "status": "done",
+      "turn_id": "5cc924e30f474d71921ec66048876ea6"
+    }
+  ],
+  "voice_events": [
+    {
+      "turn_id": "5cc924e30f474d71921ec66048876ea6",
+      "started_at": 185380.206457088,
+      "input_hash": "e22d0d1fed0790f6a1a36933a2fd288be9b2154c7cb41fba28d578c00326e0c8",
+      "input_text": "提醒 我 喝水",
+      "tts_expected": true
+    }
+  ],
+  "responses": [
+    "请告诉我具体什么时间提醒你？比如\"早上八点提醒我\"。"
+  ],
+  "passed": true,
+  "model_stop_status": "stopped",
+  "model_port_closed": true,
+  "web_port_closed": true,
+  "source_restored": true,
+  "scope": "Real local model, ASR, Agent and Piper; synthetic voice via virtual microphone; no physical acoustic echo test"
+}

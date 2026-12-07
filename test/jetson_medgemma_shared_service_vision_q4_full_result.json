@@ -1,0 +1,16 @@
+{
+  "device": "192.168.0.100",
+  "test": "full profile MedGemma image and TTS turn",
+  "input": "public nonclinical portrait via /capture_result",
+  "analysis_status": "ok",
+  "image_usable": true,
+  "record_id": 1,
+  "risk_level": "low",
+  "analysis_ms": 22617.28,
+  "speech_received": true,
+  "task_done": true,
+  "playback_status": "done",
+  "playback_done_ms": 45247.47,
+  "scope": "Public file injection, production full-profile nodes; no camera or clinical accuracy claim",
+  "passed": true
+}
