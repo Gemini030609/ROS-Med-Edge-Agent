@@ -4,6 +4,10 @@
 
 A ROS 2 workspace for an on-device medical dialogue agent. Speech, retrieval, routing, and the user interface run on the edge device. Heavier reasoning can be handed to a cloud model.
 
+学习 ROS 时先读 `docs/ros-learning-map.md`。后续 Agent 从 `AGENTS.md` 进入同一份记录。
+
+For ROS learning, start with `docs/ros-learning-map.md`. Other agents enter through `AGENTS.md`.
+
 ## 工作空间 / Workspace
 
 | 路径 Path | 内容 Contents |

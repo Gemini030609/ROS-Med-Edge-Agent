@@ -1,0 +1,12 @@
+---
+description: ROS 2 学习项目约定。改节点、话题、服务、launch 或消息前先读学习地图。
+alwaysApply: true
+---
+
+# ROS 学习项目
+
+先读 `docs/ros-learning-map.md` 和 `AGENTS.md`。
+
+- 这是 ROS 2 学习仓库。新能力要落到话题、服务、动作、参数、定时器、执行器或生命周期上，并在学习地图的记录表补一行。
+- 保持现有节点图。宿主机只用 `med_agent_host.launch.py`。
+- 不要提交 `.env`、`MODELS/`、`build/`、`install/`、`log/`。
