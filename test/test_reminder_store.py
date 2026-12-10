@@ -20,14 +20,14 @@ class ReminderStoreTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             store = ReminderStore(temp)
             core = AgentCore(reminder_store=store)
-            result = core.process("提醒我晚上八点吃降压药")
+            result = core.process("提醒我晚上八点喝水")
             self.assertEqual(result["intent"], "reminder_set")
             self.assertEqual(len(result["actions"]), 1)
             self.assertEqual(len(core._task_queue), 1)
             self.assertEqual(store.path, str(Path(temp) / "reminder_wal.jsonl"))
             replayed = AgentCore(reminder_store=ReminderStore(temp))
             self.assertEqual(replayed._task_queue[0]["time"], "20:00")
-            self.assertEqual(replayed._task_queue[0]["description"], "提醒我晚上八点吃降压药")
+            self.assertEqual(replayed._task_queue[0]["description"], "提醒我晚上八点喝水")
 
     def test_due_reminder_is_not_early_or_repeated_on_same_day(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -50,7 +50,7 @@ class ReminderStoreTest(unittest.TestCase):
             store = ReminderStore(temp)
             core = AgentCore(reminder_store=store)
             with patch.object(store, "_append", side_effect=OSError("disk full")):
-                result = core.process("提醒我晚上八点吃降压药")
+                result = core.process("提醒我晚上八点喝水")
             self.assertEqual(core._task_queue, [])
             self.assertEqual(result["actions"], [])
             self.assertIn("未能保存", result["response_text"])

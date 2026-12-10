@@ -2,7 +2,7 @@
 <package format="3">
   <name>med_agent_cpp</name>
   <version>0.1.0</version>
-  <description>C++ audio capture/VAD/playback for med-agent with pybind11 bridge</description>
+  <description>C++ ROS 2 audio, conversation agent, retrieval and device runtime</description>
   <maintainer email="jetson@med-agent.local">jetson</maintainer>
   <license>BSD</license>
 
@@ -10,9 +10,16 @@
 
   <depend>rclcpp</depend>
   <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
   <depend>interfaces</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>libcurl-dev</depend>
+  <depend>libjsoncpp-dev</depend>
+  <depend>libsqlite3-dev</depend>
   <depend>python3-dev</depend>
   <depend>pybind11-dev</depend>
+  <depend>libopencv-dev</depend>
+  <depend>libssl-dev</depend>
 
   <export>
     <build_type>ament_cmake</build_type>

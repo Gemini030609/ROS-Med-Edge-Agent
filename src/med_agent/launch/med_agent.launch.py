@@ -85,6 +85,12 @@ def _build(context, *args, **kwargs):
 
     asr_bin = os.path.join(
         workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'asr_cpp_node')
+    agent_bin = os.path.join(
+        workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'agent_cpp_node')
+    health_bin = os.path.join(
+        workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'health_runtime_cpp_node')
+    tts_bin = os.path.join(
+        workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'tts_cpp_node')
     nodes.append(ExecuteProcess(
         cmd=wrap('asr', [
             asr_bin, '--ros-args', '-r', '__node:=asr_node',
@@ -95,82 +101,90 @@ def _build(context, *args, **kwargs):
 
     nodes.append(ExecuteProcess(
         cmd=wrap('agent', [
-            venv_python, os.path.join(script_dir, 'agent_node'),
+            agent_bin,
             '--ros-args', '-r', '__node:=agent_node',
             '--params-file', params_file,
         ]),
         output='screen', additional_env=child_env,
     ))
 
-    nodes.append(ExecuteProcess(
-        cmd=wrap('tts', [
-            venv_python, os.path.join(script_dir, 'tts_node'),
-            '--ros-args', '-r', '__node:=tts_node',
-            '--params-file', params_file,
-        ]),
-        output='screen', additional_env=child_env,
-    ))
+    if os.path.isfile(tts_bin):
+        nodes.append(ExecuteProcess(
+            cmd=wrap('tts', [tts_bin, '--ros-args', '-r', '__node:=tts_node',
+                             '--params-file', params_file]),
+            output='screen', additional_env=child_env,
+        ))
 
-    nodes.append(ExecuteProcess(
-        cmd=wrap('web', [
-            venv_python, os.path.join(script_dir, 'web_ui_node'),
-            '--ros-args', '-r', '__node:=web_ui_node',
-            '--params-file', params_file,
-        ]),
-        output='screen', additional_env=child_env,
-    ))
+    web_bin = os.path.join(
+        workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'web_ui_cpp_node')
+    if os.path.isfile(web_bin):
+        nodes.append(ExecuteProcess(
+            cmd=wrap('web', [web_bin, '--ros-args', '-r', '__node:=web_ui_node', '--params-file', params_file]),
+            output='screen', additional_env=child_env,
+        ))
 
-    nodes.append(ExecuteProcess(
-        cmd=wrap('agent', [
-            venv_python, os.path.join(script_dir, 'health_runtime_node'),
-            '--ros-args', '-r', '__node:=health_runtime_node',
-            '--params-file', params_file,
-        ]),
-        output='screen', additional_env=child_env,
-    ))
+    if os.path.isfile(health_bin):
+        nodes.append(ExecuteProcess(
+            cmd=wrap('agent', [health_bin, '--ros-args', '-r', '__node:=health_runtime_node',
+                               '--params-file', params_file]),
+            output='screen', additional_env=child_env,
+        ))
+    health_analysis_bin = os.path.join(
+        workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'health_analysis_cpp_node')
+    if os.path.isfile(health_analysis_bin):
+        nodes.append(ExecuteProcess(
+            cmd=wrap('agent', [health_analysis_bin, '--ros-args', '-r', '__node:=health_analysis_node',
+                               '--params-file', params_file]),
+            output='screen', additional_env=child_env,
+        ))
+    rag_manager_bin = os.path.join(
+        workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'rag_manager_cpp_node')
 
-    nodes.append(ExecuteProcess(
-        cmd=wrap('agent', [
-            venv_python, '-m', 'utils.vital_daemon.daemon_node',
-        ]),
-        output='screen', additional_env=child_env,
-    ))
+    vital_bin = os.path.join(
+        workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'vital_daemon_cpp_node')
+    reminder_bin = os.path.join(
+        workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'reminder_cpp_node')
+    if os.path.isfile(vital_bin):
+        nodes.append(ExecuteProcess(
+            cmd=wrap('agent', [vital_bin, '--ros-args', '-r', '__node:=vital_daemon', '--params-file', params_file]),
+            output='screen', additional_env=child_env,
+        ))
+    if os.path.isfile(reminder_bin):
+        nodes.append(ExecuteProcess(
+            cmd=wrap('agent', [reminder_bin, '--ros-args', '-r', '__node:=reminder_node', '--params-file', params_file]),
+            output='screen', additional_env=child_env,
+        ))
 
     if profile in ('full', 'vision'):
-        nodes.append(ExecuteProcess(
-            cmd=wrap('vision', [
-                venv_python, os.path.join(script_dir, 'image_capture_node'),
-                '--ros-args', '-r', '__node:=image_capture_node',
-                '--params-file', params_file,
-            ]),
-            output='screen', additional_env=child_env,
-        ))
-        nodes.append(ExecuteProcess(
-            cmd=wrap('vision', [
-                venv_python, os.path.join(script_dir, 'vision_bridge_node'),
-                '--ros-args', '-r', '__node:=vision_bridge_node',
-                '--params-file', params_file,
-            ]),
-            output='screen', additional_env=child_env,
-        ))
+        image_bin = os.path.join(
+            workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'image_capture_cpp_node')
+        vision_bin = os.path.join(
+            workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'vision_bridge_cpp_node')
+        if os.path.isfile(image_bin):
+            nodes.append(ExecuteProcess(
+                cmd=wrap('vision', [image_bin, '--ros-args', '-r', '__node:=image_capture_node', '--params-file', params_file]),
+                output='screen', additional_env=child_env,
+            ))
+        if os.path.isfile(vision_bin):
+            nodes.append(ExecuteProcess(
+                cmd=wrap('vision', [vision_bin, '--ros-args', '-r', '__node:=vision_bridge_node', '--params-file', params_file]),
+                output='screen', additional_env=child_env,
+            ))
 
     if profile == 'full':
-        nodes.append(ExecuteProcess(
-            cmd=wrap('rag', [
-                venv_python, os.path.join(script_dir, 'rag_manager_node'),
-                '--ros-args', '-r', '__node:=rag_manager_node',
-                '--params-file', params_file,
-            ]),
-            output='screen', additional_env=child_env,
-        ))
-        nodes.append(ExecuteProcess(
-            cmd=wrap('rag', [
-                venv_python, os.path.join(script_dir, 'ota_client_node'),
-                '--ros-args', '-r', '__node:=ota_client_node',
-                '--params-file', params_file,
-            ]),
-            output='screen', additional_env=child_env,
-        ))
+        if os.path.isfile(rag_manager_bin):
+            nodes.append(ExecuteProcess(
+                cmd=wrap('rag', [rag_manager_bin, '--ros-args', '-r', '__node:=rag_manager_node',
+                                 '--params-file', params_file]),
+                output='screen', additional_env=child_env,
+            ))
+        ota_bin = os.path.join(
+            workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'ota_client_cpp_node')
+        if os.path.isfile(ota_bin):
+            nodes.append(ExecuteProcess(
+                cmd=wrap('rag', [ota_bin, '--ros-args', '-r', '__node:=ota_client_node', '--params-file', params_file]),
+                output='screen', additional_env=child_env,
+            ))
         dash = os.path.join(
             workspace_root, 'install', 'med_agent_cpp', 'lib', 'med_agent_cpp', 'med_agent_dashboard')
         if os.path.isfile(dash) and (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):

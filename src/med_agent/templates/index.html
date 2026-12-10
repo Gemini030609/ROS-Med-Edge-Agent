@@ -195,6 +195,9 @@
         .speech-controls button:disabled, .preview-confirm:disabled {
             opacity: .45; cursor: not-allowed;
         }
+        .hitl-card { display:none; margin:10px 0; padding:14px; border:1px solid #ffb74d;
+            border-radius:10px; background:#fff8e1; color:#263238; }
+        .hitl-card button { margin:10px 8px 0 0; padding:8px 14px; }
         .preview-review { padding: 10px 16px; color: #b0bec5; font-size: 12px; }
         .preview-review img { width: 100%; max-height: 210px; object-fit: contain;
             display: none; margin: 8px 0; border-radius: 8px; }
@@ -287,9 +290,16 @@
                     <button onclick="sendMessage()">发送</button>
                 </div>
             </div>
+            <div class="hitl-card" id="hitl-card" role="alert">
+                <strong>请确认提醒</strong>
+                <div id="hitl-summary"></div>
+                <button class="primary" id="hitl-approve" onclick="resolveHITL(true)">确认设置</button>
+                <button id="hitl-reject" onclick="resolveHITL(false)">取消</button>
+            </div>
             <button class="clear-btn" onclick="clearHistory()">清空对话</button>
             <div class="speech-controls">
                 <button id="btn-mic-mute" onclick="toggleMicrophoneMute()" disabled>关闭麦克风</button>
+                <p id="tts-pause-state">播报状态：播放中</p>
                 <label for="tts-volume">播报音量 <span id="tts-volume-value">100%</span></label>
                 <input id="tts-volume" type="range" min="0" max="100" step="5" value="100" disabled
                        oninput="document.getElementById('tts-volume-value').textContent = this.value + '%'"
@@ -400,6 +410,7 @@
         let currentPhase = 'idle';
         let awaitingPlayback = false;
         let previewBodyPart = '';
+        let pendingHITL = null;
 
         function setProgress(phase) {
             if (phase === 'idle' && awaitingPlayback) return;
@@ -438,6 +449,12 @@
         function controlHeaders() {
             const h = { 'Content-Type': 'application/json' };
             if (controlClientId) h['X-Control-Client'] = controlClientId;
+            const deviceId = localStorage.getItem('med_agent_web_device_id');
+            const deviceToken = localStorage.getItem('med_agent_web_binding_token');
+            if (deviceId && deviceToken) {
+                h['X-Device-ID'] = deviceId;
+                h['X-Device-Token'] = deviceToken;
+            }
             return h;
         }
 
@@ -450,6 +467,8 @@
         function updateControlUI(st) {
             if (!st) return;
             hasControl = !!st.is_mine;
+            document.getElementById('hitl-approve').disabled = !hasControl;
+            document.getElementById('hitl-reject').disabled = !hasControl;
             document.getElementById('btn-mic-mute').disabled = !hasControl;
             document.getElementById('tts-volume').disabled = !hasControl;
             const badge = document.getElementById('badge-ctrl');
@@ -495,6 +514,10 @@
                 controlClientId = r.client_id;
                 localStorage.setItem('med_agent_control_id', controlClientId);
                 hasControl = true;
+                fetch('/api/hitl/pending', { headers: controlHeaders() })
+                    .then(function(x) { return x.ok ? x.json() : null; })
+                    .then(function(d) { if (d && d.request) showHITL(d.request); })
+                    .catch(function() {});
             }
             if (r && !r.ok && r.reason === 'busy') {
                 addMessage('system', '控制权被占用（剩余 ' + (r.remain_sec || '?') + 's）');
@@ -510,6 +533,40 @@
             updateControlUI(st);
         });
         socket.on('telemetry', renderTelemetry);
+        socket.on('hitl_approval_request', showHITL);
+        socket.on('hitl_approval_result', function (r) {
+            if (pendingHITL && r.request_id === pendingHITL.request_id) {
+                pendingHITL = null;
+                document.getElementById('hitl-card').style.display = 'none';
+            }
+        });
+        function showHITL(data) {
+            if (!data || !data.request_id || !data.payload) return;
+            if (data.expires_at && data.expires_at <= Date.now() / 1000) return;
+            pendingHITL = data;
+            const p = data.payload;
+            const med = !!p.medication;
+            document.getElementById('hitl-summary').textContent =
+                (med ? '用药相关提醒（仅网页确认）' : '普通提醒') + '：每天 ' +
+                String(p.hour).padStart(2, '0') + ':' + String(p.minute).padStart(2, '0') +
+                '，' + p.description;
+            document.getElementById('hitl-card').style.display = 'block';
+            document.getElementById('hitl-approve').disabled = !hasControl;
+            document.getElementById('hitl-reject').disabled = !hasControl;
+        }
+
+        function resolveHITL(approved) {
+            if (!pendingHITL || !hasControl) return;
+            fetch('/api/hitl/resolve', { method: 'POST',
+                headers: controlHeaders(),
+                body: controlBody({ request_id: pendingHITL.request_id, approved: approved })
+            }).then(function(r) { return r.json().then(function(d) { return {ok:r.ok, data:d}; }); })
+              .then(function(r) {
+                  if (!r.ok) addMessage('system', '确认未生效：' + (r.data.reason || '请求失败'));
+                  else if (approved) addMessage('system', '确认已提交，正在保存提醒。');
+                  else addMessage('system', '已提交取消请求。');
+              }).catch(function() { addMessage('system', '确认请求发送失败。'); });
+        }
 
         setInterval(function () {
             if (controlClientId && hasControl) {
@@ -559,6 +616,12 @@
             socket.on('device_bound', function (binding) {
                 if (binding && binding.ok && binding.device_id === deviceId && scene === privateScene) {
                     loadPrivateState(deviceId, bindingToken);
+                    if (hasControl) {
+                        fetch('/api/hitl/pending', { headers: controlHeaders() })
+                            .then(function(r) { return r.ok ? r.json() : null; })
+                            .then(function(d) { if (d && d.request) showHITL(d.request); })
+                            .catch(function() {});
+                    }
                 }
             });
             socket.on('connect', registerDevice);
@@ -706,6 +769,11 @@
                 }
                 document.getElementById('turn-progress').textContent = labels[state.phase];
             }
+        });
+        socket.on('tts_pause_state', function (state) {
+            var paused = state && state.state === 'pause';
+            document.getElementById('tts-pause-state').textContent =
+                paused ? '播报状态：已暂停' : '播报状态：播放中';
         });
         socket.on('tts_volume_state', function (state) {
             if (!state || !Number.isInteger(state.percent)) return;

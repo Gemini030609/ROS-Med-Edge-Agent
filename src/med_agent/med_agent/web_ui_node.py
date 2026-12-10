@@ -13,6 +13,7 @@ import threading
 import base64
 import ipaddress
 import secrets
+import time
 import re
 from uuid import uuid4
 
@@ -38,6 +39,7 @@ from utils.edge_telemetry import EdgeTelemetry
 from utils.device_registry import DeviceRegistry
 from utils.scene_profile import SceneProfileStore
 from utils.output_router import OutputRouter
+from utils.human_approval import HumanApprovalGate
 
 try:
     template_dir = os.path.join(get_package_share_directory('med_agent'), 'templates')
@@ -157,6 +159,11 @@ class WebUINode(Node):
         self._text_sub = self.create_subscription(String, "/text_response", self._on_llm_text, 10)
         self._reminder_card_sub = self.create_subscription(
             String, "/reminder_card", self._on_reminder_card, 10)
+        self._hitl_request_sub = self.create_subscription(
+            String, "/hitl_approval_request", self._on_hitl_request,
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self._hitl_result_sub = self.create_subscription(
+            String, "/hitl_approval_result", self._on_hitl_result, 10)
         self._tts_sub = self.create_subscription(String, "/tts_text_input", self._on_tts, 10)
         self._stream_sub = self.create_subscription(
             String, "/tts_sentence_input", self._on_stream_chunk, 20)
@@ -177,6 +184,10 @@ class WebUINode(Node):
         self._tts_volume_sub = self.create_subscription(
             String, "/tts_volume_state", self._on_tts_volume_state,
             QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.tts_pause_state = "resume"
+        self._tts_pause_sub = self.create_subscription(
+            String, "/tts_pause_state", self._on_tts_pause_state,
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self._status_sub = self.create_subscription(
             String, "/edge_agent_status", self._on_edge_status, 10)
         self._route_sub = self.create_subscription(
@@ -191,6 +202,7 @@ class WebUINode(Node):
         self._tts_volume_pub = self.create_publisher(String, "/tts_volume_control", 10)
         self._speech_continue_pub = self.create_publisher(
             String, "/speech_continue_request", 10)
+        self._hitl_approval_pub = self.create_publisher(String, "/hitl_approval", 10)
         self._sentence_pub = self.create_publisher(
             String, "/tts_sentence_input", 20)
 
@@ -211,6 +223,7 @@ class WebUINode(Node):
         self._web_sent_texts = set()
         self._sid_to_client = {}  # socketio sid → control client_id
         self._sid_to_device = {}  # socketio sid → device_id
+        self.pending_approval = None
 
         self.get_logger().info(
             f"Web UI ready — host={self.host} port={self.port} "
@@ -337,6 +350,34 @@ class WebUINode(Node):
         except (ValueError, TypeError, AttributeError) as exc:
             self.get_logger().warn(f"invalid reminder card: {exc}")
 
+    def _on_hitl_request(self, msg):
+        try:
+            data = json.loads(msg.data or "{}")
+            if data.get('cleared'):
+                if (self.pending_approval and data.get('request_id') ==
+                        self.pending_approval.get('request_id')):
+                    self.pending_approval = None
+                    self.emit_private('hitl_approval_result', data)
+                return
+            if data.get("action") != "schedule_reminder":
+                return
+            if data.get('expires_at', 0) <= time.time():
+                return
+            self.pending_approval = data
+            self.emit_private('hitl_approval_request', data)
+        except (ValueError, TypeError) as exc:
+            self.get_logger().warn(f"invalid HITL request: {exc}")
+
+    def _on_hitl_result(self, msg):
+        try:
+            data = json.loads(msg.data or "{}")
+            if (self.pending_approval and data.get('request_id') ==
+                    self.pending_approval.get('request_id')):
+                self.pending_approval = None
+            self.emit_private('hitl_approval_result', data)
+        except (ValueError, TypeError) as exc:
+            self.get_logger().warn(f"invalid HITL result: {exc}")
+
     def _on_tts(self, msg):
         self.emit_private('tts_update', {'text': msg.data})
 
@@ -363,6 +404,13 @@ class WebUINode(Node):
         except json.JSONDecodeError:
             return
         self.emit_private('voice_interaction_state', self.voice_state)
+
+    def _on_tts_pause_state(self, msg):
+        state = (msg.data or "").strip()
+        if state not in ("pause", "resume"):
+            return
+        self.tts_pause_state = state
+        self.emit_private("tts_pause_state", {"state": state})
 
     def _on_tts_volume_state(self, msg):
         try:
@@ -598,6 +646,52 @@ def get_history():
     if not _private_device_authorized():
         return json.dumps([]), 403
     return json.dumps(web_ui_node.conversation_history)
+
+
+@app.route('/api/hitl/pending')
+def hitl_pending():
+    check_ip_whitelist()
+    if not _auth_ok():
+        return {'status': 'error'}, 401
+    if (not web_ui_node.require_control(_client_id_from_request()) or
+            not _private_device_authorized()):
+        return {'status': 'error', 'reason': 'control_required'}, 403
+    pending = web_ui_node.pending_approval
+    return {'request': pending if pending and pending.get('expires_at', 0) > time.time() else None}
+
+
+@app.route('/api/hitl/resolve', methods=['POST'])
+def hitl_resolve():
+    check_ip_whitelist()
+    if not _auth_ok():
+        return {'ok': False, 'reason': 'auth'}, 401
+    cid = _client_id_from_request()
+    if not web_ui_node.require_control(cid) or not _private_device_authorized():
+        return {'ok': False, 'reason': 'control_required'}, 403
+    data = request.get_json(silent=True) or {}
+    request_id = str(data.get('request_id', ''))
+    approved = data.get('approved')
+    pending = web_ui_node.pending_approval
+    if not request_id or not isinstance(approved, bool):
+        return {'ok': False, 'reason': 'invalid_request'}, 400
+    if (not pending or request_id != pending.get('request_id') or
+            pending.get('expires_at', 0) <= time.time()):
+        return {'ok': False, 'reason': 'stale_request'}, 409
+    web_ui_node.control.renew(cid)
+    ros_home = os.environ.get('ROS_HOME', os.path.join(os.path.expanduser('~'), '.ros'))
+    secret_path = os.path.join(ros_home, 'med_agent_runtime', 'hitl_channel_secret')
+    try:
+        with open(secret_path, 'rb') as stream:
+            secret = stream.read(32)
+        if len(secret) != 32:
+            raise ValueError('invalid HITL secret')
+    except (OSError, ValueError):
+        return {'ok': False, 'reason': 'approval_channel_unavailable'}, 503
+    web_ui_node._hitl_approval_pub.publish(String(data=json.dumps({
+        'request_id': request_id, 'approved': approved, 'channel': 'web',
+        'signature': HumanApprovalGate.sign_web_decision(secret, request_id, approved)},
+        ensure_ascii=False)))
+    return {'ok': True, 'request_id': request_id}
 
 
 @app.route('/api/edge_state')
@@ -951,6 +1045,7 @@ def handle_connect():
         emit('voice_interaction_state', web_ui_node.voice_state)
     if web_ui_node.tts_volume_percent is not None:
         emit('tts_volume_state', {'percent': web_ui_node.tts_volume_percent})
+    emit('tts_pause_state', {'state': web_ui_node.tts_pause_state})
     if web_ui_node.last_route:
         emit('edge_route', web_ui_node.last_route)
     emit('control_status', web_ui_node.control.status())

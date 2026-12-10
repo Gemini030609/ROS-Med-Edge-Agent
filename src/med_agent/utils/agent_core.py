@@ -6,6 +6,7 @@ asynchronous control system: intent → plan → tool calls → aggregate → re
 
 import json
 import os
+import re
 import time
 import threading
 from datetime import datetime, timedelta
@@ -83,7 +84,8 @@ class AgentCore:
     def __init__(self, model_client=None, rag=None, long_memory=None,
                  vital_store=None, skin_store=None, logger=None,
                  use_function_calling: bool = False,
-                 runtime_ctx=None, medication_guard=None, reminder_store=None):
+                 runtime_ctx=None, medication_guard=None, reminder_store=None,
+                 approval_gate=None):
         self.model_client = model_client
         self.rag = rag
         self.long_memory = long_memory
@@ -94,6 +96,7 @@ class AgentCore:
         self.runtime_ctx = runtime_ctx  # C++ RuntimeContext for fast KV cache
         self.medication_guard = medication_guard
         self.reminder_store = reminder_store
+        self.approval_gate = approval_gate
 
         self.tools: Dict[str, Tool] = {}
         self._register_builtin_tools()
@@ -415,6 +418,16 @@ class AgentCore:
             hour = tool_args.get("hour", 8)
             minute = tool_args.get("minute", 0)
             desc = tool_args.get("description", user_text)
+            if self.approval_gate is not None:
+                task_text = user_text
+                if not re.search(r"\d{1,2}\s*[点:：]", task_text):
+                    task_text = f"{desc} {hour}点{minute:02d}分"
+                self._handle_reminder(task_text, result)
+                return result.get("response_text")
+            if re.search(r"药|服用|胶囊", desc):
+                result["response_text"] = "用药相关提醒需要在网页控制端核对确认，当前无法安全设置。"
+                result["tts_text"] = result["response_text"]
+                return result["response_text"]
             self._task_queue.append({
                 "description": desc, "time": f"{hour:02d}:{minute:02d}",
                 "created": datetime.now().isoformat(),
@@ -450,7 +463,7 @@ class AgentCore:
             return "紧急警报已触发"
 
         elif tool_name == "record_vital":
-            return self._record_vital(tool_args)
+            return self._record_vital(tool_args, result)
 
         elif tool_name == "analyze_glucose":
             return self._analyze_glucose(tool_args, result)
@@ -546,7 +559,7 @@ class AgentCore:
         except Exception:
             return candidates  # fallback: original order
 
-    def _record_vital(self, tool_args: dict) -> str:
+    def _record_vital(self, tool_args: dict, result: Dict | None = None) -> str:
         """Record a vital sign from conversation input."""
         if not self.vital_store:
             return "体征数据库不可用，无法记录。"
@@ -623,6 +636,25 @@ class AgentCore:
             row_id = self.vital_store.insert(record)
             if self.logger:
                 self.logger.info(f"record_vital: {metric_type}={value} [{status}] id={row_id}")
+            if result is not None:
+                now = time.time()
+                samples = []
+                if metric_type == "blood_pressure":
+                    samples.append({"metric": "sbp", "ts": now, "value": float(metric_value["systolic"]), "device_id": "user_reported"})
+                    samples.append({"metric": "dbp", "ts": now, "value": float(metric_value["diastolic"]), "device_id": "user_reported"})
+                elif metric_type == "blood_glucose" and context in ("fasting", "postprandial"):
+                    metric = "glucose_fasting" if context == "fasting" else "glucose_postprandial"
+                    samples.append({"metric": metric, "ts": now, "value": value, "device_id": "user_reported"})
+                elif metric_type == "heart_rate":
+                    samples.append({"metric": "heart_rate", "ts": now, "value": value, "device_id": "user_reported"})
+                result.setdefault("vital_samples", []).extend(samples)
+                result.setdefault("health_events", []).append({
+                    "modality": "vital",
+                    "local_ts": now,
+                    "timestamp_unit": "s",
+                    "device_id": "user_reported",
+                    "payload": {"metric_type": metric_type, "metric_value": metric_value, "record_id": row_id},
+                })
             return (f"已记录{metric_type}: {value} {unit} ({context}, {status}, id={row_id})")
         except Exception as e:
             return f"记录体征失败: {e}"
@@ -789,6 +821,24 @@ class AgentCore:
         result["tts_text"] = f"好的，请把{body_part}靠近摄像头，保持光线充足，正在分析..."
         result["response_text"] = result["tts_text"]
         return result
+
+    def resolve_reminder_approval(self, request_id: str, approved: bool,
+                                  channel: str) -> Dict:
+        if self.approval_gate is None:
+            return {"request_id": request_id, "status": "unavailable"}
+
+        def save(payload):
+            if self.reminder_store is not None:
+                self.reminder_store.schedule(
+                    payload["description"], payload["hour"], payload["minute"])
+            else:
+                self._task_queue.append({
+                    "description": payload["description"],
+                    "time": f"{payload['hour']:02d}:{payload['minute']:02d}",
+                    "created": datetime.now().isoformat(),
+                })
+
+        return self.approval_gate.resolve(request_id, approved, channel, save)
 
     def _handle_vital_signs(self, user_text: str, result: Dict) -> Dict:
         import re
@@ -969,11 +1019,14 @@ class AgentCore:
                 result["tts_text"] = result["response_text"]
                 return result
             task_desc = user_text
+            is_medication = bool(re.search(
+                r"药|服用|胶囊", user_text))
             if self.medication_guard:
                 dose_match = re.search(r"(\d+(?:\.\d+)?)\s*(mg|毫克|g|克)(?![a-z])", user_text, re.I)
                 drug = next((name for name in sorted(self.medication_guard._drug_index,
                                                      key=len, reverse=True) if name in user_text), None)
                 if dose_match or drug:
+                    is_medication = True
                     patient = {}
                     if self.long_memory:
                         try:
@@ -998,11 +1051,13 @@ class AgentCore:
                     numbers = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6}
                     frequency = numbers.get(frequency_match.group(1),
                                             int(frequency_match.group(1)) if frequency_match and frequency_match.group(1).isdigit() else 1) if frequency_match else 1
-                    decision = self.medication_guard.review({
+                    safety_request = {
                         "drug": drug or "",
                         "dose_mg": (float(dose_match.group(1)) * (1000 if dose_match.group(2).lower() in ("g", "克") else 1)) if dose_match else None,
                         "frequency_per_day": frequency, "patient": patient,
-                    })
+                    }
+                    decision = self.medication_guard.review(safety_request)
+                    result["medication_safety_request"] = safety_request
                     result["medication_safety"] = decision.to_dict()
                     if not decision.allowed or not decision.audited:
                         result["response_text"] = decision.fallback_advice or "用药安全校验未能完成，请咨询医生或药师。"
@@ -1012,6 +1067,31 @@ class AgentCore:
                         advice = "" if "医生" in reason or "药师" in reason else "请咨询医生或药师。"
                         result["tts_text"] = f"用药提醒未设置。{reason}。{advice}"
                         return result
+            if self.approval_gate is not None:
+                channels = ("web",) if is_medication else ("voice", "web")
+                try:
+                    pending = self.approval_gate.create(
+                        "schedule_reminder",
+                        {"hour": hour, "minute": minute,
+                         "description": task_desc, "medication": is_medication},
+                        channels)
+                except (OSError, ValueError) as exc:
+                    if self.logger:
+                        self.logger.error(f"approval request failed: {exc}")
+                    result["response_text"] = "确认请求无法保存，提醒没有设置。"
+                    result["tts_text"] = result["response_text"]
+                    return result
+                result["approval_request"] = pending
+                method = ("请在网页控制端核对后确认。" if is_medication
+                          else "请说‘确认设置’，或在网页控制端确认。")
+                result["response_text"] = (
+                    f"尚未设置提醒。计划每天 {hour:02d}:{minute:02d} 提醒：{task_desc}。{method}")
+                result["tts_text"] = result["response_text"]
+                return result
+            if is_medication and self.approval_gate is None:
+                result["response_text"] = "用药相关提醒需要在网页控制端核对确认，当前无法安全设置。"
+                result["tts_text"] = result["response_text"]
+                return result
             try:
                 if self.reminder_store is not None:
                     self.reminder_store.schedule(task_desc, hour, minute)

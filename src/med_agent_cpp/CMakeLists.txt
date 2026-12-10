@@ -11,7 +11,13 @@ set(CMAKE_AUTOUIC ON)
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
 find_package(interfaces REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+find_package(CURL REQUIRED)
+find_package(SQLite3 REQUIRED)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio)
+find_package(OpenSSL REQUIRED)
 
 # ---- PortAudio (跟随 sysroot, 交叉编译时自动指向目标机路径) ----
 if(CMAKE_SYSROOT)
@@ -150,6 +156,69 @@ target_include_directories(asr_cpp_node PRIVATE ${PORTAUDIO_INCLUDE})
 install(TARGETS asr_cpp_node
   DESTINATION lib/${PROJECT_NAME}
 )
+
+# ---- C++ Agent node: conversation, local llama-server HTTP, lexical RAG, reminders ----
+add_executable(agent_cpp_node src/nodes/agent_node.cpp src/continuity/patent_runtime.cpp)
+ament_target_dependencies(agent_cpp_node rclcpp std_msgs ament_index_cpp)
+target_include_directories(agent_cpp_node PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(agent_cpp_node jsoncpp_lib CURL::libcurl OpenSSL::Crypto)
+install(TARGETS agent_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(continuity_probe src/continuity/patent_probe.cpp src/continuity/patent_runtime.cpp)
+target_include_directories(continuity_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(continuity_probe jsoncpp_lib OpenSSL::Crypto)
+install(TARGETS continuity_probe DESTINATION lib/${PROJECT_NAME})
+
+add_executable(health_runtime_cpp_node src/nodes/health_runtime_node.cpp)
+ament_target_dependencies(health_runtime_cpp_node rclcpp std_msgs)
+target_link_libraries(health_runtime_cpp_node jsoncpp_lib)
+install(TARGETS health_runtime_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(health_analysis_cpp_node src/nodes/health_analysis_node.cpp)
+ament_target_dependencies(health_analysis_cpp_node rclcpp std_msgs interfaces)
+target_link_libraries(health_analysis_cpp_node jsoncpp_lib)
+install(TARGETS health_analysis_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(rag_manager_cpp_node src/nodes/rag_manager_node.cpp)
+ament_target_dependencies(rag_manager_cpp_node rclcpp std_msgs interfaces)
+target_link_libraries(rag_manager_cpp_node jsoncpp_lib SQLite::SQLite3)
+install(TARGETS rag_manager_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(tts_cpp_node src/nodes/tts_node.cpp)
+ament_target_dependencies(tts_cpp_node rclcpp std_msgs)
+target_link_libraries(tts_cpp_node jsoncpp_lib)
+install(TARGETS tts_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(reminder_cpp_node src/nodes/reminder_node.cpp)
+ament_target_dependencies(reminder_cpp_node rclcpp std_msgs std_srvs interfaces)
+target_link_libraries(reminder_cpp_node jsoncpp_lib SQLite::SQLite3)
+install(TARGETS reminder_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(vital_daemon_cpp_node src/nodes/vital_daemon_node.cpp)
+ament_target_dependencies(vital_daemon_cpp_node rclcpp std_msgs interfaces)
+target_link_libraries(vital_daemon_cpp_node jsoncpp_lib SQLite::SQLite3)
+install(TARGETS vital_daemon_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(image_capture_cpp_node src/nodes/image_capture_node.cpp)
+ament_target_dependencies(image_capture_cpp_node rclcpp std_msgs)
+target_include_directories(image_capture_cpp_node PRIVATE ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(image_capture_cpp_node jsoncpp_lib ${OpenCV_LIBS})
+install(TARGETS image_capture_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(vision_bridge_cpp_node src/nodes/vision_bridge_node.cpp)
+ament_target_dependencies(vision_bridge_cpp_node rclcpp std_msgs)
+target_link_libraries(vision_bridge_cpp_node jsoncpp_lib CURL::libcurl)
+install(TARGETS vision_bridge_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(web_ui_cpp_node src/nodes/web_ui_node.cpp)
+ament_target_dependencies(web_ui_cpp_node rclcpp std_msgs)
+target_link_libraries(web_ui_cpp_node jsoncpp_lib)
+install(TARGETS web_ui_cpp_node DESTINATION lib/${PROJECT_NAME})
+
+add_executable(ota_client_cpp_node src/nodes/ota_client_node.cpp)
+ament_target_dependencies(ota_client_cpp_node rclcpp std_msgs interfaces)
+target_link_libraries(ota_client_cpp_node jsoncpp_lib CURL::libcurl OpenSSL::SSL OpenSSL::Crypto)
+install(TARGETS ota_client_cpp_node DESTINATION lib/${PROJECT_NAME})
 
 # ---- Qt5 Dashboard UI (可选: BUILD_DASHBOARD=OFF 时跳过) ----
 if(BUILD_DASHBOARD)

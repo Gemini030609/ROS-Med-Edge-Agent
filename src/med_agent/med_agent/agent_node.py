@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import hashlib
 import os
+import secrets
 import threading
 import time
 import uuid
@@ -21,6 +22,7 @@ from typing import Dict, List
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, DurabilityPolicy
 from std_msgs.msg import String
 
 from utils.agent_core import AgentCore
@@ -42,6 +44,7 @@ from utils.power_policy import LlamaServerManager, PowerPolicy
 from utils.privacy_barrier import PrivacyBarrier
 from utils.rag.knowledge_base import KnowledgeBase
 from utils.reminder_store import ReminderStore
+from utils.human_approval import HumanApprovalGate
 from utils.vital_daemon.store import VitalStore
 from utils.zero_copy_integration import create_audio_relay
 
@@ -146,8 +149,20 @@ class AgentNode(Node):
         ros_home = os.environ.get("ROS_HOME", os.path.join(os.path.expanduser("~"), ".ros"))
         runtime_root = os.path.join(ros_home, "med_agent_runtime")
         os.makedirs(runtime_root, exist_ok=True)
+        self._hitl_secret = secrets.token_bytes(32)
+        secret_path = os.path.join(runtime_root, "hitl_channel_secret")
+        secret_tmp = secret_path + ".tmp"
+        secret_fd = os.open(secret_tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(secret_fd, 0o600)
+        with os.fdopen(secret_fd, "wb") as stream:
+            stream.write(self._hitl_secret)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(secret_tmp, secret_path)
         self.state_sync = EdgeCloudStateSync(runtime_root, logger=self.get_logger())
         self.reminder_store = ReminderStore(runtime_root)
+        self.approval_gate = HumanApprovalGate(
+            os.path.join(runtime_root, "human_approval_audit.jsonl"), ttl_seconds=45)
         if self.reminder_store.recovered_tail:
             self.get_logger().warn("Recovered an incomplete final reminder journal record")
 
@@ -192,6 +207,7 @@ class AgentNode(Node):
                 logger=self.get_logger(),
             ),
             reminder_store=self.reminder_store,
+            approval_gate=self.approval_gate,
         )
 
         self.cerebrum = DualCerebrum(self.model_client, logger=self.get_logger())
@@ -225,6 +241,8 @@ class AgentNode(Node):
             String, "/health_event_timeline", self._on_health_timeline, 10)
         self._speech_continue_sub = self.create_subscription(
             String, "/speech_continue_request", self._on_speech_continue, 10)
+        self._hitl_approval_sub = self.create_subscription(
+            String, "/hitl_approval", self._on_hitl_approval, 10)
 
         self._tts_pub = self.create_publisher(String, "/tts_text_input", 10)
         self._sentence_pub = self.create_publisher(String, "/tts_sentence_input", 20)
@@ -239,6 +257,16 @@ class AgentNode(Node):
         self._capture_pub = self.create_publisher(String, "/capture_request", 10)
         self._med_pub = self.create_publisher(String, "/medication_request", 10)
         self._reminder_card_pub = self.create_publisher(String, "/reminder_card", 10)
+        self._hitl_request_pub = self.create_publisher(
+            String, "/hitl_approval_request",
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self._hitl_result_pub = self.create_publisher(String, "/hitl_approval_result", 10)
+        self._med_safety_pub = self.create_publisher(String, "/medication_safety_request", 10)
+        self._vital_sample_pub = self.create_publisher(String, "/vital_sample", 30)
+        self._health_event_pub = self.create_publisher(String, "/health_event_input", 30)
+        self._cascade_pub = self.create_publisher(String, "/cascade_verify_request", 10)
+        self.create_subscription(String, "/medication_safety_decision", self._on_medication_decision, 10)
+        self.create_subscription(String, "/cascade_verify_result", self._on_cascade_result, 10)
 
         self._dispatcher.set_publishers(
             self._capture_pub, self._med_pub, self._tts_pub)
@@ -253,6 +281,7 @@ class AgentNode(Node):
         self.telemetry = get_telemetry(64)
 
         self._reminder_timer = self.create_timer(60.0, self._check_reminders)
+        self._hitl_expiry_timer = self.create_timer(1.0, self._expire_hitl)
         self._status_timer = self.create_timer(5.0, self._publish_status)
         self._power_timer = self.create_timer(15.0, self._power_tick)
 
@@ -439,6 +468,20 @@ class AgentNode(Node):
                 "input_hash": input_hash, "input_text": user_text,
                 "tts_expected": tts_expected,
             })))
+        decision = HumanApprovalGate.voice_decision(user_text)
+        pending = self.approval_gate.pending()
+        if decision is not None and pending is not None:
+            if "voice" not in pending.get("channels", []):
+                reply = "这条用药提醒需要在网页控制端核对确认。"
+            else:
+                resolved = self._resolve_hitl(pending["request_id"], decision, "voice")
+                reply = ("好的，提醒已设置。" if resolved.get("status") == "executed"
+                         else "好的，已取消这条提醒。" if resolved.get("status") == "rejected"
+                         else "这条确认已失效，请重新发起提醒。")
+            self._tts_pub.publish(String(data=reply))
+            self._text_pub.publish(String(data=reply))
+            finish_turn(True)
+            return
         self.get_logger().info(f"ASR → Cerebellum: {user_text[:80]}")
         self._set_phase("listening", source="asr")
 
@@ -464,6 +507,7 @@ class AgentNode(Node):
             self._sentence_pub.publish(String(data=f"__STREAM_START__:{turn_id}"))
             fast = self.cerebellum.fast_loop(
                 user_text, dispatch_actions=self._dispatch_actions)
+            self._publish_runtime_requests(getattr(fast, "agent_result", None) or {})
             self.get_logger().info(
                 f"fast_loop handled={fast.handled} intent={fast.intent} "
                 f"actions={len(fast.actions)}")
@@ -486,6 +530,10 @@ class AgentNode(Node):
                     self._text_pub.publish(String(data=disp or fast.response_text))
                 reminder = next((action for action in fast.actions
                                  if action.get("type") == "schedule_reminder"), None)
+                approval = fast.agent_result.get("approval_request")
+                if approval:
+                    self._hitl_request_pub.publish(String(data=json.dumps(
+                        approval, ensure_ascii=False)))
                 if reminder:
                     self._reminder_card_pub.publish(String(data=json.dumps({
                         "kind": "reminder",
@@ -517,6 +565,58 @@ class AgentNode(Node):
             self._stream_thread.start()
         finally:
             self._busy_lock.release()
+
+    def _resolve_hitl(self, request_id: str, approved: bool, channel: str):
+        result = self.agent.resolve_reminder_approval(request_id, approved, channel)
+        if result.get("status") in ("executed", "rejected", "execution_failed", "expired"):
+            self._hitl_request_pub.publish(String(data=json.dumps({
+                "request_id": request_id, "cleared": True,
+            })))
+        self._hitl_result_pub.publish(String(data=json.dumps(result, ensure_ascii=False)))
+        if result.get("status") == "executed":
+            self._reminder_card_pub.publish(String(data=json.dumps({
+                "kind": "reminder", "title": "定时提醒已确认",
+                "body": "提醒已写入设备", "time": "",
+                "description": result.get("payload", {}).get("description", ""),
+            }, ensure_ascii=False)))
+        return result
+
+    def _expire_hitl(self):
+        try:
+            expired = self.approval_gate.expire()
+            if expired:
+                self._hitl_request_pub.publish(String(data=json.dumps({
+                    "request_id": expired["request_id"], "cleared": True,
+                })))
+                self._hitl_result_pub.publish(String(data=json.dumps({
+                    "request_id": expired["request_id"], "status": "expired",
+                }, ensure_ascii=False)))
+        except OSError as exc:
+            self.get_logger().error(f"HITL expiry audit failed: {exc}")
+
+    def _on_hitl_approval(self, msg):
+        try:
+            data = json.loads(msg.data or "{}")
+            request_id = str(data.get("request_id", ""))
+            channel = str(data.get("channel", "web"))
+            approved = data.get("approved")
+            signed = HumanApprovalGate.verify_web_decision(
+                self._hitl_secret, request_id, approved,
+                data.get("signature", "")) if isinstance(approved, bool) else False
+            if request_id and channel == "web" and signed:
+                result = self._resolve_hitl(request_id, approved, channel)
+                status_text = {
+                    "executed": "确认成功，提醒已保存。",
+                    "rejected": "提醒已取消。",
+                    "expired": "确认已过期，请重新发起。",
+                    "stale": "确认已失效，请重新发起。",
+                }.get(result.get("status"), "确认没有生效，请检查后重试。")
+                self._tts_pub.publish(String(data=status_text))
+                self._text_pub.publish(String(data=status_text))
+            elif request_id:
+                self.get_logger().warn("rejected unsigned HITL web decision")
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            self.get_logger().warn(f"invalid HITL approval: {exc}")
 
     def _run_slow_loop(self, user_text: str, fast, turn_id=None,
                        turn_started_at=None, input_hash=None, cancel_event=None):
@@ -593,6 +693,17 @@ class AgentNode(Node):
                 self.telemetry.emit("handoff", detail=h)
             self._route_pub.publish(
                 String(data=json.dumps(slow.route, ensure_ascii=False)))
+            if self.cascade_enabled and slow.text:
+                evidence = []
+                for source in slow.rag_sources or []:
+                    if isinstance(source, dict):
+                        evidence.append(str(source.get("content", ""))[:500])
+                self._publish_json(self._cascade_pub, {
+                    "text": slow.text,
+                    "confidence": float((slow.confidence or {}).get("confidence_score", 0) or 0),
+                    "evidence": evidence,
+                    "source": slow.backend_used or "edge",
+                })
 
             self._sources_pub.publish(String(data=json.dumps({
                 "phase": "complete",
@@ -638,6 +749,24 @@ class AgentNode(Node):
                 })))
             self._set_phase("idle")
             self._publish_status()
+
+    def _publish_json(self, publisher, payload):
+        publisher.publish(String(data=json.dumps(payload, ensure_ascii=False, default=str)))
+
+    def _publish_runtime_requests(self, agent_result: dict):
+        request = agent_result.get("medication_safety_request")
+        if request:
+            self._publish_json(self._med_safety_pub, request)
+        for sample in agent_result.get("vital_samples") or []:
+            self._publish_json(self._vital_sample_pub, sample)
+        for event in agent_result.get("health_events") or []:
+            self._publish_json(self._health_event_pub, event)
+
+    def _on_medication_decision(self, msg):
+        self.get_logger().info(f"medication safety decision: {msg.data[:180]}")
+
+    def _on_cascade_result(self, msg):
+        self.get_logger().info(f"cascade verify result: {msg.data[:180]}")
 
     def _cancel_stream(self):
         active = self._stream_thread is not None and self._stream_thread.is_alive()

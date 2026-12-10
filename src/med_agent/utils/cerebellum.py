@@ -179,7 +179,7 @@ class Cerebellum:
 
         # Skin / capture: cerebellum triggers tools; vision node finishes.
         if intent == "skin_check" and (result.get("tts_text") or result.get("response_text")):
-            return FastLoopResult(
+            done = FastLoopResult(
                 handled=True,
                 intent=intent,
                 actions=actions,
@@ -189,10 +189,12 @@ class Cerebellum:
                 extra_context=extra,
                 skip_cerebrum=True,
             )
+            self._record_fast_closure(user_text, done)
+            return done
 
         # Tool already produced final speech (reminder / emergency / etc.)
         if result.get("response_text") or result.get("tts_text"):
-            return FastLoopResult(
+            done = FastLoopResult(
                 handled=True,
                 intent=intent,
                 actions=actions,
@@ -202,6 +204,8 @@ class Cerebellum:
                 extra_context=extra,
                 skip_cerebrum=True,
             )
+            self._record_fast_closure(user_text, done)
+            return done
 
         return FastLoopResult(
             handled=False,
@@ -211,6 +215,28 @@ class Cerebellum:
             extra_context=extra,
             skip_cerebrum=False,
         )
+
+    def _record_fast_closure(self, user_text: str, fast: FastLoopResult) -> None:
+        """Fast-loop tools close on the device and still enter the append-only log.
+
+        The specification's local reminder path must not call a brain, but it
+        does record the task before the spoken confirmation is released.
+        """
+        try:
+            self.state_sync.begin_task(
+                user_text=user_text,
+                intent=fast.intent,
+                route={
+                    "target": "local",
+                    "reason": "fast_loop_local_tool",
+                    "privacy_level": "local",
+                },
+                plan_steps=fast.actions,
+            )
+            self.state_sync.complete_task(fast.response_text or fast.tts_text or "", "local")
+        except Exception as exc:
+            if self.logger:
+                self.logger.warn(f"fast-loop continuity log failed: {exc}")
 
     # ---- Slow loop planning ----
 

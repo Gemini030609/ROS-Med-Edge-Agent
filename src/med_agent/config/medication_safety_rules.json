@@ -78,6 +78,18 @@
         {"with_drug": "华法林", "risk": "胃肠道出血并影响INR", "severity": "high"}
       ]
     },
+    "萘普生": {
+      "aliases": ["Naproxen"],
+      "category": "NSAID",
+      "max_single_dose_mg": 500,
+      "max_daily_dose_mg": 1000,
+      "min_interval_hours": 8,
+      "contraindicated_conditions": ["胃溃疡", "消化道出血", "肾功能不全"],
+      "contraindicated_pregnant": true,
+      "interactions": [
+        {"with_drug": "华法林", "risk": "胃肠道出血并影响INR", "severity": "high"}
+      ]
+    },
     "对乙酰氨基酚": {
       "aliases": ["扑热息痛", "泰诺", "Paracetamol"],
       "category": "AnilineAnalgesic",

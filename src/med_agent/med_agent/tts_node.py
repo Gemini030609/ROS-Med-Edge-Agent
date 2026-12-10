@@ -133,7 +133,9 @@ class TTSNode(Node):
 
         self._done_pub = self.create_publisher(String, '/tts_playback_done', 10)
         self._turn_done_pub = self.create_publisher(String, '/tts_turn_playback_done', 10)
-        self._pause_state_pub = self.create_publisher(String, '/tts_pause_state', 10)
+        self._pause_state_pub = self.create_publisher(
+            String, '/tts_pause_state',
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.get_logger().info(
             'TTS Node started. Waiting for text on /tts_text_input or /tts_sentence_input'
         )
@@ -245,6 +247,7 @@ class TTSNode(Node):
         if command != 'stop':
             return
         self._playback_resume.set()
+        self._pause_state_pub.publish(String(data='resume'))
         self._generation += 1
         self._turn_open = False
         self._suppress_until_start = True
