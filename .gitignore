@@ -33,6 +33,18 @@ cmake_install.cmake
 .idea/
 .vscode/
 
+# LazySpecKit / local tooling state
+/.specify/
+
+# Local scratch: probe runs, ad-hoc build helpers
+/probe_final.json
+/probe_final.log
+/probe_run*.log
+/probe_results.json
+/remote_build*.sh
+/diag.json
+/hitl_res.json
+
 # Jetson probe outputs, audio captures, and host fingerprints
 test/jetson_*.json
 test/jetson_*.jsonl

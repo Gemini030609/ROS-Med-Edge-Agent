@@ -69,6 +69,7 @@
       "max_single_dose_mg": 400,
       "max_daily_dose_mg": 1200,
       "min_interval_hours": 6,
+      "min_age": 18,
       "contraindicated_conditions": ["胃溃疡", "消化道出血", "肾功能不全", "心力衰竭"],
       "contraindicated_pregnant": true,
       "interactions": [

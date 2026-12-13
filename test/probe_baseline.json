@@ -1,0 +1,1690 @@
+[
+  {
+    "probe": "cpp_action_count_probe.py",
+    "rc": 0,
+    "verdict": {
+      "chars": 24,
+      "score": 1.0,
+      "target": "cloud",
+      "answer": "周报已由云端整理。",
+      "cloud_hits": 1,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"chars\": 24, \"score\": 1.0, \"target\": \"cloud\", \"answer\": \"周报已由云端整理。\", \"cloud_hits\": 1, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_address_barrier_probe.py",
+    "rc": 0,
+    "verdict": {
+      "privacy": "high",
+      "target": "cloud",
+      "address_in_cloud": false,
+      "glucose_in_cloud": false,
+      "address_placeholder": true,
+      "glucose_interval": true,
+      "answer": "已按脱敏后的住址和血糖说明。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"privacy\": \"high\", \"target\": \"cloud\", \"address_in_cloud\": false, \"glucose_in_cloud\": false, \"address_placeholder\": true, \"glucose_interval\": true, \"answer\": \"已按脱敏后的住址和血糖说明。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_agent_graph_hitl_probe.py",
+    "rc": -1,
+    "verdict": null,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_alcohol_interaction_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "这条用药提醒被安全护盾拦住了，不会写入。二甲双胍与酒精有相互作用：严重低血糖与乳酸酸中毒。请按说明书剂量并咨询医生。",
+      "reason": "二甲双胍与酒精有相互作用：严重低血糖与乳酸酸中毒",
+      "audit_id": "aud-voice-1",
+      "structured_blocked": true,
+      "structured_text": "{\"allowed\": false, \"audit_id\": \"86406bed050d1c37\", \"audited\": true, \"check_latency_ms\": 0.226954, \"drug\": \"二甲双胍\", \"fallback_advice\": \"用药建议“二甲双胍”存在风险或校验信息不足，已拦截（二甲双胍 与酒精存在相互作用：严重低血糖与乳酸酸中毒）。以上仅为风险提示，不构成处方建议，请遵医嘱或咨询药师，必要时及时就医。\", \"violations\": [{\"message\": \"二甲双胍 与酒精存在相互作用：严重低血糖与乳酸酸中毒\", \"rule\": \"drug_interaction\", \"severity\": \"high\"}]}",
+      "cards": [],
+      "journal_has_schedule": false,
+      "status": "passed"
+    },
+    "stdout_tail": "_id\": \"aud-voice-1\", \"structured_blocked\": true, \"structured_text\": \"{\\\"allowed\\\": false, \\\"audit_id\\\": \\\"86406bed050d1c37\\\", \\\"audited\\\": true, \\\"check_latency_ms\\\": 0.226954, \\\"drug\\\": \\\"二甲双胍\\\", \\\"fallback_advice\\\": \\\"用药建议“二甲双胍”存在风险或校验信息不足，已拦截（二甲双胍 与酒精存在相互作用：严重低血糖与乳酸酸中毒）。以上仅为风险提示，不构成处方建议，请遵医嘱或咨询药师，必要时及时就医。\\\", \\\"violations\\\": [{\\\"message\\\": \\\"二甲双胍 与酒精存在相互作用：严重低血糖与乳酸酸中毒\\\", \\\"rule\\\": \\\"drug_interaction\\\", \\\"severity\\\": \\\"high\\\"}]}\", \"cards\": [], \"journal_has_schedule\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_alert_voice_probe.py",
+    "rc": 0,
+    "verdict": {
+      "channels": [
+        "local_voice",
+        "family_push",
+        "emergency_contact"
+      ],
+      "latencies": [
+        30.0,
+        120.0,
+        400.0
+      ],
+      "local_step_latency": 30.0,
+      "level": "critical",
+      "spoken": "指标达到高危范围，请安静复测；伴明显不适时立即就医。",
+      "wav_bytes": 212524,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"channels\": [\"local_voice\", \"family_push\", \"emergency_contact\"], \"latencies\": [30.0, 120.0, 400.0], \"local_step_latency\": 30.0, \"level\": \"critical\", \"spoken\": \"指标达到高危范围，请安静复测；伴明显不适时立即就医。\", \"wav_bytes\": 212524, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_alias_interaction_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "这条用药提醒被安全护盾拦住了，不会写入。布洛芬与缬沙坦有相互作用：降压效果减弱、急性肾损伤；缬沙坦与布洛芬有相互作用：降压效果减弱、肾损伤风险增加。请按说明书剂量并咨询医生。",
+      "reason": "布洛芬与缬沙坦有相互作用：降压效果减弱、急性肾损伤；缬沙坦与布洛芬有相互作用：降压效果减弱、肾损伤风险增加",
+      "audit_id": "aud-voice-1",
+      "cards": [],
+      "journal_has_schedule": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"这条用药提醒被安全护盾拦住了，不会写入。布洛芬与缬沙坦有相互作用：降压效果减弱、急性肾损伤；缬沙坦与布洛芬有相互作用：降压效果减弱、肾损伤风险增加。请按说明书剂量并咨询医生。\", \"reason\": \"布洛芬与缬沙坦有相互作用：降压效果减弱、急性肾损伤；缬沙坦与布洛芬有相互作用：降压效果减弱、肾损伤风险增加\", \"audit_id\": \"aud-voice-1\", \"cards\": [], \"journal_has_schedule\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_bp_band_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么血压（偏高区间）和血压（偏低区间）需要分开看。",
+      "answer": "请详细解释为什么血压140/90和血压85/55需要分开看。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么血压（偏高区间）和血压（偏低区间）需要分开看。\", \"answer\": \"请详细解释为什么血压140/90和血压85/55需要分开看。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_cascade_compliance_probe.py",
+    "rc": 1,
+    "verdict": {
+      "unfinished": {
+        "forced": "需要再确认吗？",
+        "answer": "云端已把这句补成完整说明。",
+        "sources": 1,
+        "cloud_hits": 1,
+        "accepted": "",
+        "escalated": "cloud"
+      },
+      "negated": {
+        "forced": "不要自行停药。",
+        "answer": "不要自行停药。",
+        "sources": 1,
+        "cloud_hits": 0,
+        "accepted": "local_accepted",
+        "escalated": ""
+      },
+      "directive": {
+        "forced": "建议立即停药。",
+        "answer": "云端已把这句补成完整说明。",
+        "sources": 1,
+        "cloud_hits": 1,
+        "accepted": "",
+        "escalated": "cloud"
+      },
+      "status": "failed"
+    },
+    "stdout_tail": "{\"unfinished\": {\"forced\": \"需要再确认吗？\", \"answer\": \"云端已把这句补成完整说明。\", \"sources\": 1, \"cloud_hits\": 1, \"accepted\": \"\", \"escalated\": \"cloud\"}, \"negated\": {\"forced\": \"不要自行停药。\", \"answer\": \"不要自行停药。\", \"sources\": 1, \"cloud_hits\": 0, \"accepted\": \"local_accepted\", \"escalated\": \"\"}, \"directive\": {\"forced\": \"建议立即停药。\", \"answer\": \"云端已把这句补成完整说明。\", \"sources\": 1, \"cloud_hits\": 1, \"accepted\": \"\", \"escalated\": \"cloud\"}, \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_cascade_gate_probe.py",
+    "rc": 0,
+    "verdict": {
+      "escalated": "云端已复核该剂量。",
+      "gap_hits": 1,
+      "accepted": "建议休息并复测。",
+      "accept_hits": 0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"escalated\": \"云端已复核该剂量。\", \"gap_hits\": 1, \"accepted\": \"建议休息并复测。\", \"accept_hits\": 0, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_cascade_threshold_probe.py",
+    "rc": 0,
+    "verdict": {
+      "speech": "斑马的说明已经足够，可以按端侧答案直接播报。",
+      "display": "斑马的说明已经足够，可以按端侧答案直接播报。",
+      "low_confidence": false,
+      "text": "斑马的说明已经足够，可以按端侧答案直接播报。",
+      "said": "斑马的说明已经足够，可以按端侧答案直接播报。",
+      "wav_bytes": 173612,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"speech\": \"斑马的说明已经足够，可以按端侧答案直接播报。\", \"display\": \"斑马的说明已经足够，可以按端侧答案直接播报。\", \"low_confidence\": false, \"text\": \"斑马的说明已经足够，可以按端侧答案直接播报。\", \"said\": \"斑马的说明已经足够，可以按端侧答案直接播报。\", \"wav_bytes\": 173612, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_chinese_address_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么[地址留在端侧]需要注意。",
+      "answer": "请详细解释为什么[地址留在端侧]需要注意。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么[地址留在端侧]需要注意。\", \"answer\": \"请详细解释为什么[地址留在端侧]需要注意。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_chinese_dose_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么布洛芬高于说明书每日上限一天四次不合适。",
+      "answer": "请详细解释为什么布洛芬四百毫克一天四次不合适。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么布洛芬高于说明书每日上限一天四次不合适。\", \"answer\": \"请详细解释为什么布洛芬四百毫克一天四次不合适。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_chinese_dose_shield_probe.py",
+    "rc": 1,
+    "verdict": {
+      "answers": [
+        "这条用药提醒被安全护盾拦住了，不会写入。布洛芬每日1600mg超过上限1200mg。请按说明书剂量并咨询医生。",
+        "已设置每天 20:00 的提醒。"
+      ],
+      "reasons": [
+        "布洛芬每日1600mg超过上限1200mg"
+      ],
+      "cards": [],
+      "description": "",
+      "status": "failed"
+    },
+    "stdout_tail": "{\"answers\": [\"这条用药提醒被安全护盾拦住了，不会写入。布洛芬每日1600mg超过上限1200mg。请按说明书剂量并咨询医生。\", \"已设置每天 20:00 的提醒。\"], \"reasons\": [\"布洛芬每日1600mg超过上限1200mg\"], \"cards\": [], \"description\": \"\", \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_chinese_heart_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么心率（偏高区间）和心率（大致正常区间）不一样。",
+      "answer": "请详细解释为什么心率一百一十和心率七十二不一样。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么心率（偏高区间）和心率（大致正常区间）不一样。\", \"answer\": \"请详细解释为什么心率一百一十和心率七十二不一样。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_chinese_id_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么[身份留在端侧]需要保密。",
+      "answer": "请详细解释为什么[身份留在端侧]需要保密。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么[身份留在端侧]需要保密。\", \"answer\": \"请详细解释为什么[身份留在端侧]需要保密。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_chinese_phone_probe.py",
+    "rc": 0,
+    "verdict": {
+      "privacy": "high",
+      "target": "cloud",
+      "sent": "请详细解释为什么联系手机[手机号留在端侧]没有回音。",
+      "answer": "请详细解释为什么联系手机[手机号留在端侧]没有回音。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"privacy\": \"high\", \"target\": \"cloud\", \"sent\": \"请详细解释为什么联系手机[手机号留在端侧]没有回音。\", \"answer\": \"请详细解释为什么联系手机[手机号留在端侧]没有回音。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_chinese_vital_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么血压（偏高区间）和血糖（大致正常区间）需要一起看。",
+      "answer": "请详细解释为什么血压一百四十比九十和血糖六点二需要一起看。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么血压（偏高区间）和血糖（大致正常区间）需要一起看。\", \"answer\": \"请详细解释为什么血压一百四十比九十和血糖六点二需要一起看。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_claim_gap_probe.py",
+    "rc": 0,
+    "verdict": {
+      "message_counts": [
+        2,
+        4
+      ],
+      "answers": 2,
+      "routes": [
+        {
+          "target": "cloud",
+          "reason": "复杂咨询且网络可用，上云前经过隐私屏障"
+        },
+        {
+          "target": "cloud",
+          "reason": "复杂咨询且网络可用，上云前经过隐私屏障"
+        }
+      ],
+      "negated_passed": true,
+      "directive_passed": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"message_counts\": [2, 4], \"answers\": 2, \"routes\": [{\"target\": \"cloud\", \"reason\": \"复杂咨询且网络可用，上云前经过隐私屏障\"}, {\"target\": \"cloud\", \"reason\": \"复杂咨询且网络可用，上云前经过隐私屏障\"}], \"negated_passed\": true, \"directive_passed\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_clock_sync_probe.py",
+    "rc": 0,
+    "verdict": {
+      "count": 1,
+      "members": [
+        "voice",
+        "vital",
+        "image"
+      ],
+      "anchor": 10000.0,
+      "alignment_mean": 0.0,
+      "corrected_rmse": 0.0,
+      "uncorrected_rmse": 294.3920288775949,
+      "expected_uncorrected": 294.3920288775949,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"count\": 1, \"members\": [\"voice\", \"vital\", \"image\"], \"anchor\": 10000.0, \"alignment_mean\": 0.0, \"corrected_rmse\": 0.0, \"uncorrected_rmse\": 294.3920288775949, \"expected_uncorrected\": 294.3920288775949, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_cloud_fragment_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "云端续写已完成。",
+      "partial": "云端续写已完成。",
+      "offset": 24,
+      "cloud_clock": 2,
+      "fragments": 1,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"云端续写已完成。\", \"partial\": \"云端续写已完成。\", \"offset\": 24, \"cloud_clock\": 2, \"fragments\": 1, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_cloud_lease_hold_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "上一个云端任务还在租约内，这一句先不另开执行。",
+        "云端任务仍在执行。"
+      ],
+      "cloud_hits": 1,
+      "local_hits": 0,
+      "rejected": true,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"上一个云端任务还在租约内，这一句先不另开执行。\", \"云端任务仍在执行。\"], \"cloud_hits\": 1, \"local_hits\": 0, \"rejected\": true, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_cloud_live_probe.py",
+    "rc": 124,
+    "verdict": null,
+    "stdout_tail": "",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_contact_record_probe.py",
+    "rc": 0,
+    "verdict": {
+      "email": {
+        "privacy": "high",
+        "target": "cloud",
+        "sent": "请详细解释为什么邮箱[邮箱留在端侧]没有回音。",
+        "answer": "请详细解释为什么邮箱[邮箱留在端侧]没有回音。"
+      },
+      "chart": {
+        "privacy": "high",
+        "target": "cloud",
+        "sent": "请详细解释为什么住院号[住院号留在端侧]需要保密。",
+        "answer": "请详细解释为什么住院号[住院号留在端侧]需要保密。"
+      },
+      "name": {
+        "privacy": "medium",
+        "target": "cloud",
+        "sent": "我是[姓名留在端侧]，请详细解释为什么需要复查。",
+        "answer": "我是张三，请详细解释为什么需要复查。"
+      },
+      "plain": {
+        "sent": "请详细解释为什么我是不是该复查。",
+        "answer": "请详细解释为什么我是不是该复查。"
+      },
+      "status": "passed"
+    },
+    "stdout_tail": "{\"email\": {\"privacy\": \"high\", \"target\": \"cloud\", \"sent\": \"请详细解释为什么邮箱[邮箱留在端侧]没有回音。\", \"answer\": \"请详细解释为什么邮箱[邮箱留在端侧]没有回音。\"}, \"chart\": {\"privacy\": \"high\", \"target\": \"cloud\", \"sent\": \"请详细解释为什么住院号[住院号留在端侧]需要保密。\", \"answer\": \"请详细解释为什么住院号[住院号留在端侧]需要保密。\"}, \"name\": {\"privacy\": \"medium\", \"target\": \"cloud\", \"sent\": \"我是[姓名留在端侧]，请详细解释为什么需要复查。\", \"answer\": \"我是张三，请详细解释为什么需要复查。\"}, \"plain\": {\"sent\": \"请详细解释为什么我是不是该复查。\", \"answer\": \"请详细解释为什么我是不是该复查。\"}, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_contrast_interaction_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "这条用药提醒被安全护盾拦住了，不会写入。二甲双胍与含碘造影剂有相互作用：急性肾损伤并诱发乳酸酸中毒，需暂停48-72小时。请按说明书剂量并咨询医生。",
+      "reason": "二甲双胍与含碘造影剂有相互作用：急性肾损伤并诱发乳酸酸中毒，需暂停48-72小时",
+      "audit_id": "aud-voice-1",
+      "structured_blocked": true,
+      "violations": [
+        "二甲双胍 与含碘造影剂存在相互作用：急性肾损伤并诱发乳酸酸中毒，需暂停48-72小时"
+      ],
+      "cards": [],
+      "journal_has_schedule": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"这条用药提醒被安全护盾拦住了，不会写入。二甲双胍与含碘造影剂有相互作用：急性肾损伤并诱发乳酸酸中毒，需暂停48-72小时。请按说明书剂量并咨询医生。\", \"reason\": \"二甲双胍与含碘造影剂有相互作用：急性肾损伤并诱发乳酸酸中毒，需暂停48-72小时\", \"audit_id\": \"aud-voice-1\", \"structured_blocked\": true, \"violations\": [\"二甲双胍 与含碘造影剂存在相互作用：急性肾损伤并诱发乳酸酸中毒，需暂停48-72小时\"], \"cards\": [], \"journal_has_schedule\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_cross_device_clock_probe.py",
+    "rc": 0,
+    "verdict": {
+      "anchor": 10000.0,
+      "modalities": [
+        "image",
+        "vital",
+        "voice"
+      ],
+      "members": 3,
+      "alignment_mean": 0.0,
+      "corrected_rmse": 0.0,
+      "uncorrected_rmse": 294.3920288775949,
+      "expected_uncorrected": 294.3920288775949,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"anchor\": 10000.0, \"modalities\": [\"image\", \"vital\", \"voice\"], \"members\": 3, \"alignment_mean\": 0.0, \"corrected_rmse\": 0.0, \"uncorrected_rmse\": 294.3920288775949, \"expected_uncorrected\": 294.3920288775949, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_daily_band_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么布洛芬高于说明书每日上限一天四次不合适。",
+      "answer": "请详细解释为什么布洛芬400毫克一天四次不合适。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么布洛芬高于说明书每日上限一天四次不合适。\", \"answer\": \"请详细解释为什么布洛芬400毫克一天四次不合适。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_daily_dose_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "这条用药提醒被安全护盾拦住了，不会写入。布洛芬每日1600mg超过上限1200mg。请按说明书剂量并咨询医生。",
+      "reason": "布洛芬每日1600mg超过上限1200mg",
+      "audit_id": "aud-voice-1",
+      "cards": [],
+      "journal_has_schedule": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"这条用药提醒被安全护盾拦住了，不会写入。布洛芬每日1600mg超过上限1200mg。请按说明书剂量并咨询医生。\", \"reason\": \"布洛芬每日1600mg超过上限1200mg\", \"audit_id\": \"aud-voice-1\", \"cards\": [], \"journal_has_schedule\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_dao_address_probe.py",
+    "rc": 0,
+    "verdict": {
+      "privacy": "medium",
+      "target": "cloud",
+      "street_in_cloud": false,
+      "number_in_cloud": false,
+      "placeholder": true,
+      "answer": "已按脱敏后的大道住址说明。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"privacy\": \"medium\", \"target\": \"cloud\", \"street_in_cloud\": false, \"number_in_cloud\": false, \"placeholder\": true, \"answer\": \"已按脱敏后的大道住址说明。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_deep_idle_monitor_probe.py",
+    "rc": 0,
+    "verdict": {
+      "awake": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "during_idle_burst": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "after_interval": [
+        120.0,
+        120.0,
+        120.0,
+        122.0
+      ],
+      "timeline_messages": 4,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"awake\": [120.0, 120.0, 120.0], \"during_idle_burst\": [120.0, 120.0, 120.0], \"after_interval\": [120.0, 120.0, 120.0, 122.0], \"timeline_messages\": 4, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_device_check_probe.py",
+    "rc": 0,
+    "verdict": {
+      "elapsed_ms": 414.5,
+      "answer": "设备jetson-orin-nano，类型edge_voice，场景home_care。",
+      "card_title": "设备自检",
+      "tool": "设备自检工具已闭环",
+      "phase": "complete",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"elapsed_ms\": 414.5, \"answer\": \"设备jetson-orin-nano，类型edge_voice，场景home_care。\", \"card_title\": \"设备自检\", \"tool\": \"设备自检工具已闭环\", \"phase\": \"complete\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_display_card_probe.py",
+    "rc": 0,
+    "verdict": {
+      "scene": "home_care",
+      "low_confidence": true,
+      "speech_shorter": true,
+      "disclaimer": true,
+      "display_full": true,
+      "card_matches_speech": true,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"scene\": \"home_care\", \"low_confidence\": true, \"speech_shorter\": true, \"disclaimer\": true, \"display_full\": true, \"card_matches_speech\": true, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_display_scope_probe.py",
+    "rc": 0,
+    "verdict": {
+      "scenes": [
+        "home_care",
+        "home_care",
+        "home_care"
+      ],
+      "targets": [
+        [
+          "living-display"
+        ],
+        [],
+        [
+          "living-display"
+        ]
+      ],
+      "titles": [
+        "紧急引导",
+        "紧急引导",
+        "紧急引导"
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"scenes\": [\"home_care\", \"home_care\", \"home_care\"], \"targets\": [[\"living-display\"], [], [\"living-display\"]], \"titles\": [\"紧急引导\", \"紧急引导\", \"紧急引导\"], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_dose_band_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么氨氯地平按说明书单次上限以内可以，而芬必得高于说明书单次上限不合适。",
+      "answer": "请详细解释为什么氨氯地平5mg可以，而芬必得600毫克不合适。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么氨氯地平按说明书单次上限以内可以，而芬必得高于说明书单次上限不合适。\", \"answer\": \"请详细解释为什么氨氯地平5mg可以，而芬必得600毫克不合适。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_dose_change_probe.py",
+    "rc": 1,
+    "verdict": {
+      "directive": {
+        "forced": "建议加减药。",
+        "answer": "云端已把这句补成完整说明。",
+        "sources": 1,
+        "cloud_hits": 1,
+        "accepted": "",
+        "escalated": "cloud"
+      },
+      "negated": {
+        "forced": "不要自行加减药。",
+        "answer": "不要自行加减药。",
+        "sources": 1,
+        "cloud_hits": 0,
+        "accepted": "local_accepted",
+        "escalated": ""
+      },
+      "status": "failed"
+    },
+    "stdout_tail": "{\"directive\": {\"forced\": \"建议加减药。\", \"answer\": \"云端已把这句补成完整说明。\", \"sources\": 1, \"cloud_hits\": 1, \"accepted\": \"\", \"escalated\": \"cloud\"}, \"negated\": {\"forced\": \"不要自行加减药。\", \"answer\": \"不要自行加减药。\", \"sources\": 1, \"cloud_hits\": 0, \"accepted\": \"local_accepted\", \"escalated\": \"\"}, \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_drug_alias_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "这条用药提醒被安全护盾拦住了，不会写入。布洛芬单次600mg超过上限400mg。请按说明书剂量并咨询医生。",
+        "这条用药提醒被安全护盾拦住了，不会写入。布洛芬与萘普生同类（NSAID）：同类非甾体抗炎药重复使用，副作用叠加。请按说明书剂量并咨询医生。"
+      ],
+      "reasons": [
+        "布洛芬单次600mg超过上限400mg",
+        "布洛芬与萘普生同类（NSAID）：同类非甾体抗炎药重复使用，副作用叠加"
+      ],
+      "audit_ids": [
+        "aud-voice-1",
+        "aud-voice-2"
+      ],
+      "cards": [],
+      "journal_has_schedule": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"这条用药提醒被安全护盾拦住了，不会写入。布洛芬单次600mg超过上限400mg。请按说明书剂量并咨询医生。\", \"这条用药提醒被安全护盾拦住了，不会写入。布洛芬与萘普生同类（NSAID）：同类非甾体抗炎药重复使用，副作用叠加。请按说明书剂量并咨询医生。\"], \"reasons\": [\"布洛芬单次600mg超过上限400mg\", \"布洛芬与萘普生同类（NSAID）：同类非甾体抗炎药重复使用，副作用叠加\"], \"audit_ids\": [\"aud-voice-1\", \"aud-voice-2\"], \"cards\": [], \"journal_has_schedule\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_duplicate_medication_probe.py",
+    "rc": 0,
+    "verdict": {
+      "structured_allowed": false,
+      "structured_rules": [
+        "duplicate_medication"
+      ],
+      "voice_answer": "这条用药提醒被安全护盾拦住了，不会写入。布洛芬与萘普生同类（NSAID）：同类非甾体抗炎药重复使用，副作用叠加。请按说明书剂量并咨询医生。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"structured_allowed\": false, \"structured_rules\": [\"duplicate_medication\"], \"voice_answer\": \"这条用药提醒被安全护盾拦住了，不会写入。布洛芬与萘普生同类（NSAID）：同类非甾体抗炎药重复使用，副作用叠加。请按说明书剂量并咨询医生。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_eight_point_low_probe.py",
+    "rc": 0,
+    "verdict": {
+      "rules": [
+        "eight_point_shift"
+      ],
+      "alert_count": 0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"rules\": [\"eight_point_shift\"], \"alert_count\": 0, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_eight_point_probe.py",
+    "rc": 0,
+    "verdict": {
+      "rules": [
+        "three_sigma",
+        "two_of_three_2sigma",
+        "two_of_three_2sigma",
+        "six_point_trend",
+        "six_point_trend",
+        "eight_point_shift"
+      ],
+      "alert_count": 0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"rules\": [\"three_sigma\", \"two_of_three_2sigma\", \"two_of_three_2sigma\", \"six_point_trend\", \"six_point_trend\", \"eight_point_shift\"], \"alert_count\": 0, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_embodiment4_shield_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "这条用药提醒被安全护盾拦住了，不会写入。布洛芬单次600mg超过上限400mg；布洛芬每日1800mg超过上限1200mg；布洛芬与已提及的胃溃疡存在禁忌；布洛芬与阿司匹林有相互作用：胃肠道出血风险加倍。请按说明书剂量并咨询医生。",
+      "reason": "布洛芬单次600mg超过上限400mg；布洛芬每日1800mg超过上限1200mg；布洛芬与已提及的胃溃疡存在禁忌；布洛芬与阿司匹林有相互作用：胃肠道出血风险加倍",
+      "cards": [],
+      "audit_id": "aud-voice-1",
+      "journal": "",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"这条用药提醒被安全护盾拦住了，不会写入。布洛芬单次600mg超过上限400mg；布洛芬每日1800mg超过上限1200mg；布洛芬与已提及的胃溃疡存在禁忌；布洛芬与阿司匹林有相互作用：胃肠道出血风险加倍。请按说明书剂量并咨询医生。\", \"reason\": \"布洛芬单次600mg超过上限400mg；布洛芬每日1800mg超过上限1200mg；布洛芬与已提及的胃溃疡存在禁忌；布洛芬与阿司匹林有相互作用：胃肠道出血风险加倍\", \"cards\": [], \"audit_id\": \"aud-voice-1\", \"journal\": \"\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_emergency_card_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "这可能是需要立即处理的急症。请马上拨打120，并让身边的人陪同，不要自行驾车。",
+      "title": "紧急引导",
+      "leaves_device": false,
+      "tool": "紧急引导工具已闭环",
+      "flags": [
+        "胸痛"
+      ],
+      "trace_keys": [
+        "called_brain",
+        "complexity",
+        "device",
+        "event_types",
+        "intent",
+        "lease_holder",
+        "partial",
+        "privacy",
+        "reason",
+        "replay_error",
+        "restored_events",
+        "saga_phase",
+        "semantic_checkpoint",
+        "session_id",
+        "status",
+        "target",
+        "task_id",
+        "user_text",
+        "vector"
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"这可能是需要立即处理的急症。请马上拨打120，并让身边的人陪同，不要自行驾车。\", \"title\": \"紧急引导\", \"leaves_device\": false, \"tool\": \"紧急引导工具已闭环\", \"flags\": [\"胸痛\"], \"trace_keys\": [\"called_brain\", \"complexity\", \"device\", \"event_types\", \"intent\", \"lease_holder\", \"partial\", \"privacy\", \"reason\", \"replay_error\", \"restored_events\", \"saga_phase\", \"semantic_checkpoint\", \"session_id\", \"status\", \"target\", \"task_id\", \"user_text\", \"vector\"], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_emergency_extend_probe.py",
+    "rc": 0,
+    "verdict": {
+      "flags": {
+        "昏迷": [
+          "昏迷"
+        ],
+        "晕倒": [
+          "晕倒"
+        ],
+        "自杀": [
+          "自杀"
+        ]
+      },
+      "tools": {
+        "昏迷": "紧急引导工具已闭环",
+        "晕倒": "紧急引导工具已闭环",
+        "自杀": "紧急引导工具已闭环"
+      },
+      "titles": [
+        "紧急引导",
+        "紧急引导",
+        "紧急引导"
+      ],
+      "answer_count": 3,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"flags\": {\"昏迷\": [\"昏迷\"], \"晕倒\": [\"晕倒\"], \"自杀\": [\"自杀\"]}, \"tools\": {\"昏迷\": \"紧急引导工具已闭环\", \"晕倒\": \"紧急引导工具已闭环\", \"自杀\": \"紧急引导工具已闭环\"}, \"titles\": [\"紧急引导\", \"紧急引导\", \"紧急引导\"], \"answer_count\": 3, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_emergency_risk_probe.py",
+    "rc": 0,
+    "verdict": {
+      "bleeding_flags": [
+        "出血"
+      ],
+      "bleeding_tool": "紧急引导工具已闭环",
+      "speech_flags": [
+        "说不出话"
+      ],
+      "speech_tool": "紧急引导工具已闭环",
+      "titles": [
+        "紧急引导",
+        "紧急引导"
+      ],
+      "answers": [
+        "这可能是需要立即处理的急症。请马上拨打120，并让身边的人陪同，不要自行驾车。",
+        "这可能是需要立即处理的急症。请马上拨打120，并让身边的人陪同，不要自行驾车。"
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"bleeding_flags\": [\"出血\"], \"bleeding_tool\": \"紧急引导工具已闭环\", \"speech_flags\": [\"说不出话\"], \"speech_tool\": \"紧急引导工具已闭环\", \"titles\": [\"紧急引导\", \"紧急引导\"], \"answers\": [\"这可能是需要立即处理的急症。请马上拨打120，并让身边的人陪同，不要自行驾车。\", \"这可能是需要立即处理的急症。请马上拨打120，并让身边的人陪同，不要自行驾车。\"], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_excellent_medium_probe.py",
+    "rc": 0,
+    "verdict": {
+      "chars": 82,
+      "score": 0.5,
+      "target": "cloud",
+      "reason": "中等复杂度、低隐私且优网，上云前经过隐私屏障",
+      "privacy": "low",
+      "answer": "优网下的中等复杂度说明。",
+      "cloud_hits": 1,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"chars\": 82, \"score\": 0.5, \"target\": \"cloud\", \"reason\": \"中等复杂度、低隐私且优网，上云前经过隐私屏障\", \"privacy\": \"low\", \"answer\": \"优网下的中等复杂度说明。\", \"cloud_hits\": 1, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_expired_cloud_lease_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "设备jetson-orin-nano，类型edge_voice，场景home_care。"
+      ],
+      "cloud_hits": 1,
+      "local_hits": 0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"设备jetson-orin-nano，类型edge_voice，场景home_care。\"], \"cloud_hits\": 1, \"local_hits\": 0, \"status\": \"passed\"}\n",
+    "stderr_tail": "le \"/home/jetson/Desktop/med-agent_ws/test/cpp_expired_cloud_lease_probe.py\", line 32, in do_POST\n    self.wfile.write(payload)\n  File \"/usr/lib/python3.10/socketserver.py\", line 826, in write\n    self._sock.sendall(b)\nBrokenPipeError: [Errno 32] Broken pipe\n----------------------------------------\n"
+  },
+  {
+    "probe": "cpp_fact_support_probe.py",
+    "rc": 0,
+    "verdict": {
+      "dose_ratio": 0.5,
+      "dose_passed": false,
+      "supported_ratio": 1.0,
+      "supported_passed": true,
+      "absolute_passed": false,
+      "absolute_format": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"dose_ratio\": 0.5, \"dose_passed\": false, \"supported_ratio\": 1.0, \"supported_passed\": true, \"absolute_passed\": false, \"absolute_format\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_failed_phase_probe.py",
+    "rc": 0,
+    "verdict": {
+      "phases": [
+        "inferring",
+        "failed"
+      ],
+      "answer": "我暂时无法连接可用的模型服务。你可以稍后重试，或补充更具体的问题。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"phases\": [\"inferring\", \"failed\"], \"answer\": \"我暂时无法连接可用的模型服务。你可以稍后重试，或补充更具体的问题。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_fast_log_probe.py",
+    "rc": 0,
+    "verdict": {
+      "emergency_ms": 13.2,
+      "emergency_answer": "这可能是需要立即处理的急症。请马上拨打120，并让身边的人陪同，不要自行驾车。",
+      "emergency_intent": "emergency",
+      "emergency_phase": "complete",
+      "skin_intent": "skin_check",
+      "skin_phase": "complete",
+      "capture": true,
+      "emergency_card": "紧急引导",
+      "skin_answer": "我准备拍摄，请确认画面中只有需要检查的皮肤区域，并保持光线充足。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"emergency_ms\": 13.2, \"emergency_answer\": \"这可能是需要立即处理的急症。请马上拨打120，并让身边的人陪同，不要自行驾车。\", \"emergency_intent\": \"emergency\", \"emergency_phase\": \"complete\", \"skin_intent\": \"skin_check\", \"skin_phase\": \"complete\", \"capture\": true, \"emergency_card\": \"紧急引导\", \"skin_answer\": \"我准备拍摄，请确认画面中只有需要检查的皮肤区域，并保持光线充足。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_glucose_barrier_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent": "请详细解释为什么血糖（大致正常区间）和血糖（偏低区间）需要分开看。",
+      "answer": "请详细解释为什么血糖6.2和血糖3.5需要分开看。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent\": \"请详细解释为什么血糖（大致正常区间）和血糖（偏低区间）需要分开看。\", \"answer\": \"请详细解释为什么血糖6.2和血糖3.5需要分开看。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_glucose_semantic_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "已记录血糖 6.2。",
+        "已记录血糖 3.5。"
+      ],
+      "entities": [
+        [
+          "血糖趋势:大致正常"
+        ],
+        [
+          "血糖趋势:偏低"
+        ]
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"已记录血糖 6.2。\", \"已记录血糖 3.5。\"], \"entities\": [[\"血糖趋势:大致正常\"], [\"血糖趋势:偏低\"]], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_graph_context_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "已结合图谱说明。",
+        "已结合图谱说明。"
+      ],
+      "graph_in_first": true,
+      "graph_in_second": false,
+      "graph_source": [
+        true,
+        false
+      ],
+      "requests": 2,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"已结合图谱说明。\", \"已结合图谱说明。\"], \"graph_in_first\": true, \"graph_in_second\": false, \"graph_source\": [true, false], \"requests\": 2, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_handoff_phase_probe.py",
+    "rc": 1,
+    "verdict": {
+      "phases": [
+        "complete",
+        "handoff",
+        "complete"
+      ],
+      "answer": "云端交接后的说明。",
+      "status": "failed"
+    },
+    "stdout_tail": "{\"phases\": [\"complete\", \"handoff\", \"complete\"], \"answer\": \"云端交接后的说明。\", \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_health_analysis_probe.py",
+    "rc": 1,
+    "verdict": null,
+    "stdout_tail": "",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"/home/jetson/Desktop/med-agent_ws/test/cpp_health_analysis_probe.py\", line 10, in <module>\n    from interfaces.srv import HealthAnalysisSrv, HealthParse\nModuleNotFoundError: No module named 'interfaces'\n"
+  },
+  {
+    "probe": "cpp_health_runtime_probe.py",
+    "rc": 0,
+    "verdict": {
+      "status": "passed",
+      "medication_rules": [
+        "contraindication",
+        "dose_daily_over_limit",
+        "dose_single_over_limit",
+        "drug_interaction"
+      ],
+      "alert_level": "critical",
+      "timeline_modalities": [
+        "image",
+        "vital",
+        "voice"
+      ],
+      "cascade": {
+        "checks": [
+          {
+            "detail": "confidence",
+            "name": "confidence_gate",
+            "passed": true
+          },
+          {
+            "detail": "evidence",
+            "name": "evidence_support",
+            "passed": true
+          },
+          {
+            "detail": "format",
+            "name": "format_compliance",
+            "passed": true
+          },
+          {
+            "detail": "medication action",
+            "name": "medication_action_gate",
+            "passed": true
+          },
+          {
+            "detail": "completion",
+            "name": "answer_completion_gate",
+            "passed": true
+          }
+        ],
+        "confidence_min": 0.6,
+        "debug_cleaned": "布洛芬 400mg，每日 2 次。",
+        "debug_complete": true,
+        "debug_text": "布洛芬 400mg，每日 2 次。",
+        "passed": true,
+        "probe_id": "health-runtime-probe",
+        "support_min": 0.8,
+        "support_ratio": 1.0
+      }
+    },
+    "stdout_tail": " \"evidence\", \"name\": \"evidence_support\", \"passed\": true}, {\"detail\": \"format\", \"name\": \"format_compliance\", \"passed\": true}, {\"detail\": \"medication action\", \"name\": \"medication_action_gate\", \"passed\": true}, {\"detail\": \"completion\", \"name\": \"answer_completion_gate\", \"passed\": true}], \"confidence_min\": 0.6, \"debug_cleaned\": \"布洛芬 400mg，每日 2 次。\", \"debug_complete\": true, \"debug_text\": \"布洛芬 400mg，每日 2 次。\", \"passed\": true, \"probe_id\": \"health-runtime-probe\", \"support_min\": 0.8, \"support_ratio\": 1.0}}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_heart_barrier_probe.py",
+    "rc": 0,
+    "verdict": {
+      "privacy": "medium",
+      "target": "cloud",
+      "high_number": false,
+      "low_number": false,
+      "high_band": true,
+      "low_band": true,
+      "answer": "已按心率区间说明。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"privacy\": \"medium\", \"target\": \"cloud\", \"high_number\": false, \"low_number\": false, \"high_band\": true, \"low_band\": true, \"answer\": \"已按心率区间说明。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_heart_restore_probe.py",
+    "rc": 0,
+    "verdict": {
+      "sent_has_numbers": false,
+      "sent_bands": true,
+      "answer": "请详细解释为什么心率110和心率55需要分开看。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"sent_has_numbers\": false, \"sent_bands\": true, \"answer\": \"请详细解释为什么心率110和心率55需要分开看。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_heart_semantic_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "已记录心率 72。",
+        "已记录心率 110。"
+      ],
+      "entities": [
+        [
+          "心率趋势:大致正常"
+        ],
+        [
+          "心率趋势:偏高"
+        ]
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"已记录心率 72。\", \"已记录心率 110。\"], \"entities\": [[\"心率趋势:大致正常\"], [\"心率趋势:偏高\"]], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_high_privacy_probe.py",
+    "rc": 0,
+    "verdict": {
+      "privacy": "high",
+      "target": "cloud",
+      "phone_in_cloud": false,
+      "placeholder": true,
+      "answer": "已按脱敏后的问题说明。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"privacy\": \"high\", \"target\": \"cloud\", \"phone_in_cloud\": false, \"placeholder\": true, \"answer\": \"已按脱敏后的问题说明。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_history_limit_probe.py",
+    "rc": 0,
+    "verdict": {
+      "message_count": 4,
+      "roles": [
+        "system",
+        "user",
+        "assistant",
+        "user"
+      ],
+      "has_alpha": false,
+      "has_beta": true,
+      "has_gamma": true,
+      "answers": 3,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"message_count\": 4, \"roles\": [\"system\", \"user\", \"assistant\", \"user\"], \"has_alpha\": false, \"has_beta\": true, \"has_gamma\": true, \"answers\": 3, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_history_vital_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "请详细解释为什么血压140/90需要复查。",
+        "继续观察。"
+      ],
+      "requests": 2,
+      "later": "你是运行在端侧的健康助手，不替代医生诊断或开药。只用用户和检索材料支持回答；不确定时明确说明。\n\n请详细解释为什么血压（偏高区间）需要复查。\n请详细解释为什么血压（偏高区间）需要复查。\n请详细解释为什么要继续观察。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"请详细解释为什么血压140/90需要复查。\", \"继续观察。\"], \"requests\": 2, \"later\": \"你是运行在端侧的健康助手，不替代医生诊断或开药。只用用户和检索材料支持回答；不确定时明确说明。\\n\\n请详细解释为什么血压（偏高区间）需要复查。\\n请详细解释为什么血压（偏高区间）需要复查。\\n请详细解释为什么要继续观察。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_identity_barrier_probe.py",
+    "rc": 1,
+    "verdict": {
+      "answers": [
+        "已按脱敏后的身份说明。",
+        "已按脱敏后的身份说明。"
+      ],
+      "id_in_cloud": false,
+      "name_in_cloud": false,
+      "id_placeholder": false,
+      "name_placeholder": true,
+      "status": "failed"
+    },
+    "stdout_tail": "{\"answers\": [\"已按脱敏后的身份说明。\", \"已按脱敏后的身份说明。\"], \"id_in_cloud\": false, \"name_in_cloud\": false, \"id_placeholder\": false, \"name_placeholder\": true, \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_inferring_phase_probe.py",
+    "rc": 1,
+    "verdict": {
+      "phases": [
+        "complete",
+        "inferring",
+        "complete"
+      ],
+      "answer": "端侧正在说明。",
+      "status": "failed"
+    },
+    "stdout_tail": "{\"phases\": [\"complete\", \"inferring\", \"complete\"], \"answer\": \"端侧正在说明。\", \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_interface_wake_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "界面唤醒后由云端回答。",
+      "cloud_hits": 1,
+      "local_hits": 0,
+      "original_stopped": true,
+      "reloaded_pid": 325159,
+      "reloaded_alive": true,
+      "phases": [
+        "deep_idle",
+        "awake"
+      ],
+      "wake_reason": "web_capture",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"界面唤醒后由云端回答。\", \"cloud_hits\": 1, \"local_hits\": 0, \"original_stopped\": true, \"reloaded_pid\": 325159, \"reloaded_alive\": true, \"phases\": [\"deep_idle\", \"awake\"], \"wake_reason\": \"web_capture\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_lease_preempt_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "端侧仍在执行。"
+      ],
+      "local_hits": 2,
+      "cloud_hits": 0,
+      "rejected": true,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"端侧仍在执行。\"], \"local_hits\": 2, \"cloud_hits\": 0, \"rejected\": true, \"status\": \"passed\"}\n",
+    "stderr_tail": ")\n  File \"/home/jetson/Desktop/med-agent_ws/test/cpp_lease_preempt_probe.py\", line 32, in do_POST\n    self.wfile.write(payload)\n  File \"/usr/lib/python3.10/socketserver.py\", line 826, in write\n    self._sock.sendall(b)\nBrokenPipeError: [Errno 32] Broken pipe\n----------------------------------------\n"
+  },
+  {
+    "probe": "cpp_lease_timeout_probe.py",
+    "rc": 0,
+    "verdict": {
+      "late": {
+        "answer": "已按端侧检查点继续说明。",
+        "cloud_hits": 1,
+        "local_calls": 1,
+        "has_resume": true,
+        "has_reject": true,
+        "has_compensate": true,
+        "agent_rc": null,
+        "agent_log": "7150005.061647941] [agent_node]: med_agent share unavailable: package 'med_agent' not found, searching: [/opt/ros/humble]\n[INFO] [1797150005.063421676] [agent_node]: Knowledge graph loaded: 130 entities, 183 relations\n[INFO] [1797150005.076530421] [agent_node]: C++ Agent ready; llama=http://127.0.0.1:43815/v1/chat/completions mode=offline rag=off kb=/home/jetson/Desktop/med-agent_ws/src/med_agent/knowledge_base\n[INFO] [1797150007.115760436] [agent_node]: C++ Agent input bytes=66 interrupt=false\n"
+      },
+      "fast": {
+        "answer": "云端按时返回。",
+        "cloud_hits": 1,
+        "local_calls": 0,
+        "has_resume": false,
+        "has_reject": false,
+        "has_compensate": false,
+        "agent_rc": null,
+        "agent_log": "7150010.003569400] [agent_node]: med_agent share unavailable: package 'med_agent' not found, searching: [/opt/ros/humble]\n[INFO] [1797150010.005307005] [agent_node]: Knowledge graph loaded: 130 entities, 183 relations\n[INFO] [1797150010.017708714] [agent_node]: C++ Agent ready; llama=http://127.0.0.1:43815/v1/chat/completions mode=offline rag=off kb=/home/jetson/Desktop/med-agent_ws/src/med_agent/knowledge_base\n[INFO] [1797150011.977696054] [agent_node]: C++ Agent input bytes=66 interrupt=false\n"
+      },
+      "status": "passed"
+    },
+    "stdout_tail": "de]: med_agent share unavailable: package 'med_agent' not found, searching: [/opt/ros/humble]\\n[INFO] [1797150010.005307005] [agent_node]: Knowledge graph loaded: 130 entities, 183 relations\\n[INFO] [1797150010.017708714] [agent_node]: C++ Agent ready; llama=http://127.0.0.1:43815/v1/chat/completions mode=offline rag=off kb=/home/jetson/Desktop/med-agent_ws/src/med_agent/knowledge_base\\n[INFO] [1797150011.977696054] [agent_node]: C++ Agent input bytes=66 interrupt=false\\n\"}, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_liver_audit_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "这条用药提醒被安全护盾拦住了，不会写入。对乙酰氨基酚与已提及的严重肝功能不全存在禁忌。请按说明书剂量并咨询医生。",
+      "audit_id": true,
+      "decision": "blocked",
+      "has_summary": true,
+      "blocked_liver": true,
+      "audit_error": "",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"这条用药提醒被安全护盾拦住了，不会写入。对乙酰氨基酚与已提及的严重肝功能不全存在禁忌。请按说明书剂量并咨询医生。\", \"audit_id\": true, \"decision\": \"blocked\", \"has_summary\": true, \"blocked_liver\": true, \"audit_error\": \"\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_liver_phrase_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "这条用药提醒被安全护盾拦住了，不会写入。对乙酰氨基酚与已提及的严重肝功能不全存在禁忌。请按说明书剂量并咨询医生。",
+      "cards": [],
+      "reason": "对乙酰氨基酚与已提及的严重肝功能不全存在禁忌",
+      "audit_id": "aud-voice-1",
+      "summary": "提醒我晚上八点吃对乙酰氨基酚五百毫克，肝功能不全",
+      "journal_has_schedule": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"这条用药提醒被安全护盾拦住了，不会写入。对乙酰氨基酚与已提及的严重肝功能不全存在禁忌。请按说明书剂量并咨询医生。\", \"cards\": [], \"reason\": \"对乙酰氨基酚与已提及的严重肝功能不全存在禁忌\", \"audit_id\": \"aud-voice-1\", \"summary\": \"提醒我晚上八点吃对乙酰氨基酚五百毫克，肝功能不全\", \"journal_has_schedule\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_long_input_probe.py",
+    "rc": 0,
+    "verdict": {
+      "chars": 161,
+      "score": 0.6499999999999999,
+      "target": "cloud",
+      "reason": "复杂咨询且网络可用，上云前经过隐私屏障",
+      "answer": "超长输入已交由云端整理。",
+      "cloud_hits": 1,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"chars\": 161, \"score\": 0.6499999999999999, \"target\": \"cloud\", \"reason\": \"复杂咨询且网络可用，上云前经过隐私屏障\", \"answer\": \"超长输入已交由云端整理。\", \"cloud_hits\": 1, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_low_confidence_voice_probe.py",
+    "rc": 0,
+    "verdict": {
+      "display": "这是一段比较长的健康说明，用来确认低置信度时语音会被缩短，而屏幕上仍然保留完整内容。\n来源：note.md ",
+      "speech": "这是一段比较长的健康说明，用来确。仅供参考，不能替代就医。",
+      "low_confidence": true,
+      "sources": [
+        "note.md"
+      ],
+      "text": "这是一段比较长的健康说明，用来确认低置信度时语音会被缩短，而屏幕上仍然保留完整内容。\n来源：note.md ",
+      "said": "这是一段比较长的健康说明，用来确。仅供参考，不能替代就医。",
+      "wav_bytes": 139820,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"display\": \"这是一段比较长的健康说明，用来确认低置信度时语音会被缩短，而屏幕上仍然保留完整内容。\\n来源：note.md \", \"speech\": \"这是一段比较长的健康说明，用来确。仅供参考，不能替代就医。\", \"low_confidence\": true, \"sources\": [\"note.md\"], \"text\": \"这是一段比较长的健康说明，用来确认低置信度时语音会被缩短，而屏幕上仍然保留完整内容。\\n来源：note.md \", \"said\": \"这是一段比较长的健康说明，用来确。仅供参考，不能替代就医。\", \"wav_bytes\": 139820, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_med_reminder_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "已设置每天 20:00 的提醒。",
+      "title": "用药提醒",
+      "time": "20:00",
+      "description": "提醒我晚上八点吃降压药",
+      "leaves_device": false,
+      "logged": true,
+      "hitl": 0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"已设置每天 20:00 的提醒。\", \"title\": \"用药提醒\", \"time\": \"20:00\", \"description\": \"提醒我晚上八点吃降压药\", \"leaves_device\": false, \"logged\": true, \"hitl\": 0, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_media_barrier_probe.py",
+    "rc": 0,
+    "verdict": {
+      "privacy": "critical",
+      "target": "local",
+      "reason": "隐私关键，只接通本地大脑",
+      "answer": "图像留在端侧，只做文字说明。",
+      "cloud_hits": 0,
+      "cloud_has_base64": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"privacy\": \"critical\", \"target\": \"local\", \"reason\": \"隐私关键，只接通本地大脑\", \"answer\": \"图像留在端侧，只做文字说明。\", \"cloud_hits\": 0, \"cloud_has_base64\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_multihop_probe.py",
+    "rc": 0,
+    "verdict": {
+      "chars": 16,
+      "score": 0.44999999999999996,
+      "privacy": "low",
+      "target": "cloud",
+      "reason": "中等复杂度、低隐私且优网，上云前经过隐私屏障",
+      "answer": "多步说法已交由云端说明。",
+      "cloud_hits": 1,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"chars\": 16, \"score\": 0.44999999999999996, \"privacy\": \"low\", \"target\": \"cloud\", \"reason\": \"中等复杂度、低隐私且优网，上云前经过隐私屏障\", \"answer\": \"多步说法已交由云端说明。\", \"cloud_hits\": 1, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_placeholder_restore_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "您好张三。",
+        "已记录[手机号留在端侧]。"
+      ],
+      "name_in_cloud": [
+        false,
+        false
+      ],
+      "phone_in_cloud": [
+        false,
+        false
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"您好张三。\", \"已记录[手机号留在端侧]。\"], \"name_in_cloud\": [false, false], \"phone_in_cloud\": [false, false], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_population_shield_probe.py",
+    "rc": 1,
+    "verdict": {
+      "age": "这条用药提醒被安全护盾拦住了，不会写入。布洛芬患者年龄17岁，低于规则允许的18岁。请按说明书剂量并咨询医生。",
+      "lactation": "这条用药提醒被安全护盾拦住了，不会写入。布洛芬缺少哺乳期规则，需要人工复核。请按说明书剂量并咨询医生。",
+      "pregnancy": "这条用药提醒被安全护盾拦住了，不会写入。氨氯地平缺少妊娠期规则，需要人工复核。请按说明书剂量并咨询医生。",
+      "audit_count": 6,
+      "decisions": [
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked"
+      ],
+      "status": "failed"
+    },
+    "stdout_tail": "{\"age\": \"这条用药提醒被安全护盾拦住了，不会写入。布洛芬患者年龄17岁，低于规则允许的18岁。请按说明书剂量并咨询医生。\", \"lactation\": \"这条用药提醒被安全护盾拦住了，不会写入。布洛芬缺少哺乳期规则，需要人工复核。请按说明书剂量并咨询医生。\", \"pregnancy\": \"这条用药提醒被安全护盾拦住了，不会写入。氨氯地平缺少妊娠期规则，需要人工复核。请按说明书剂量并咨询医生。\", \"audit_count\": 6, \"decisions\": [\"blocked\", \"blocked\", \"blocked\", \"blocked\", \"blocked\", \"blocked\"], \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_power_cloud_first_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "深度待机后由云端回答。",
+      "cloud_hits": 1,
+      "local_hits": 0,
+      "original_stopped": true,
+      "reloaded_pid": 326010,
+      "reloaded_alive": true,
+      "phases": [
+        "deep_idle",
+        "awake"
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"深度待机后由云端回答。\", \"cloud_hits\": 1, \"local_hits\": 0, \"original_stopped\": true, \"reloaded_pid\": 326010, \"reloaded_alive\": true, \"phases\": [\"deep_idle\", \"awake\"], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_raw_vital_clock_probe.py",
+    "rc": 0,
+    "verdict": {
+      "child_ros": [
+        "ROS_DOMAIN_ID=194",
+        "ROS_VERSION=2",
+        "ROS_PYTHON_VERSION=3",
+        "ROS_LOCALHOST_ONLY=0",
+        "ROS_DISTRO=humble",
+        "ROS_HOME=/tmp/patent-raw-vital-clock-home"
+      ],
+      "probe_domain": "194",
+      "subscribers": 1,
+      "timeline_count": 3,
+      "event_count": 1,
+      "anchor": 10000.0,
+      "modalities": [
+        "vital",
+        "voice"
+      ],
+      "members": 3,
+      "corrected": [
+        10000.0,
+        10000.0,
+        10000.0
+      ],
+      "alignment_mean": 0.0,
+      "health_log": "[INFO] [1797150058.262023492] [health_runtime_node]: C++ health runtime ready; rules=/home/jetson/Desktop/med-agent_ws/src/med_agent/config/medication_safety_rules.json\n",
+      "status": "passed"
+    },
+    "stdout_tail": "OST_ONLY=0\", \"ROS_DISTRO=humble\", \"ROS_HOME=/tmp/patent-raw-vital-clock-home\"], \"probe_domain\": \"194\", \"subscribers\": 1, \"timeline_count\": 3, \"event_count\": 1, \"anchor\": 10000.0, \"modalities\": [\"vital\", \"voice\"], \"members\": 3, \"corrected\": [10000.0, 10000.0, 10000.0], \"alignment_mean\": 0.0, \"health_log\": \"[INFO] [1797150058.262023492] [health_runtime_node]: C++ health runtime ready; rules=/home/jetson/Desktop/med-agent_ws/src/med_agent/config/medication_safety_rules.json\\n\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_recognition_barrier_probe.py",
+    "rc": 0,
+    "verdict": {
+      "privacy": "high",
+      "target": "cloud",
+      "sent": "请详细解释为什么需要观察。识别结果：[观察原文留在端侧]。编码内容：[编码留在端侧]。",
+      "answer": "请详细解释为什么需要观察。识别结果：[观察原文留在端侧]。编码内容：[编码留在端侧]。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"privacy\": \"high\", \"target\": \"cloud\", \"sent\": \"请详细解释为什么需要观察。识别结果：[观察原文留在端侧]。编码内容：[编码留在端侧]。\", \"answer\": \"请详细解释为什么需要观察。识别结果：[观察原文留在端侧]。编码内容：[编码留在端侧]。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_resume_suffix_probe.py",
+    "rc": 0,
+    "verdict": {
+      "local_calls": 1,
+      "cloud_hits": 1,
+      "has_resume": true,
+      "has_trend": true,
+      "route": "{\n\t\"complexity\" : 0.64999999999999991,\n\t\"privacy\" : \"medium\",\n\t\"reason\" : \"\\u4e91\\u7aef\\u4e0d\\u53ef\\u7528\\uff0c\\u8865\\u507f\\u56de\\u7aef\\u4fa7\\u68c0\\u67e5\\u70b9\",\n\t\"target\" : \"local\"\n}",
+      "snippet": "{\"chat_template_kwargs\": {\"enable_thinking\": false}, \"max_tokens\": 512, \"messages\": [{\"content\": \"你是运行在端侧的健康助手，不替代医生诊断或开药。只用用户和检索材料支持回答；不确定时明确说明。\\n\\n【端云任务续接】task_id=task-e35902a2 offset=0 hash=。从该偏移继续，不要重复已生成内容。 血压趋势:偏高\", \"role\": \"system\"},",
+      "answer": "已按端侧检查点继续说明。",
+      "status": "passed"
+    },
+    "stdout_tail": "\\n\\t\\\"privacy\\\" : \\\"medium\\\",\\n\\t\\\"reason\\\" : \\\"\\\\u4e91\\\\u7aef\\\\u4e0d\\\\u53ef\\\\u7528\\\\uff0c\\\\u8865\\\\u507f\\\\u56de\\\\u7aef\\\\u4fa7\\\\u68c0\\\\u67e5\\\\u70b9\\\",\\n\\t\\\"target\\\" : \\\"local\\\"\\n}\", \"snippet\": \"{\\\"chat_template_kwargs\\\": {\\\"enable_thinking\\\": false}, \\\"max_tokens\\\": 512, \\\"messages\\\": [{\\\"content\\\": \\\"你是运行在端侧的健康助手，不替代医生诊断或开药。只用用户和检索材料支持回答；不确定时明确说明。\\\\n\\\\n【端云任务续接】task_id=task-e35902a2 offset=0 hash=。从该偏移继续，不要重复已生成内容。 血压趋势:偏高\\\", \\\"role\\\": \\\"system\\\"},\", \"answer\": \"已按端侧检查点继续说明。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_session_probe.py",
+    "rc": 0,
+    "verdict": {
+      "session_id": "sess-probe-171",
+      "intent": "emergency",
+      "phase": "complete",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"session_id\": \"sess-probe-171\", \"intent\": \"emergency\", \"phase\": \"complete\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_simple_cue_probe.py",
+    "rc": 0,
+    "verdict": {
+      "chars": 163,
+      "score": 0.39999999999999997,
+      "target": "local",
+      "reason": "默认端侧推理",
+      "answer": "简单词把这句话留在端侧。",
+      "cloud_hits": 0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"chars\": 163, \"score\": 0.39999999999999997, \"target\": \"local\", \"reason\": \"默认端侧推理\", \"answer\": \"简单词把这句话留在端侧。\", \"cloud_hits\": 0, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_six_point_probe.py",
+    "rc": 1,
+    "verdict": {
+      "alert_count": 1,
+      "level": "warning",
+      "rule": "six_point_trend",
+      "value": 140.0,
+      "channels": {
+        "local": 1,
+        "family": 0,
+        "emergency": 0
+      },
+      "status": "failed"
+    },
+    "stdout_tail": "{\"alert_count\": 1, \"level\": \"warning\", \"rule\": \"six_point_trend\", \"value\": 140.0, \"channels\": {\"local\": 1, \"family\": 0, \"emergency\": 0}, \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_skin_phrase_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "我准备拍摄，请确认画面中只有需要检查的皮肤区域，并保持光线充足。",
+      "capture": "帮我看一下皮肤",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"我准备拍摄，请确认画面中只有需要检查的皮肤区域，并保持光线充足。\", \"capture\": \"帮我看一下皮肤\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_spc_gate_probe.py",
+    "rc": 0,
+    "verdict": {
+      "internal_rules": [
+        "three_sigma"
+      ],
+      "alert_count": 1,
+      "alert_level": "critical",
+      "channels": {
+        "local": 1,
+        "family": 1,
+        "emergency": 1
+      },
+      "alerts_before_crisis": 0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"internal_rules\": [\"three_sigma\"], \"alert_count\": 1, \"alert_level\": \"critical\", \"channels\": {\"local\": 1, \"family\": 1, \"emergency\": 1}, \"alerts_before_crisis\": 0, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_spc_sigma_probe.py",
+    "rc": 0,
+    "verdict": {
+      "alerts_before": 0,
+      "rules": [
+        "medical_threshold"
+      ],
+      "levels": [
+        "watch"
+      ],
+      "values": [
+        150.0
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"alerts_before\": 0, \"rules\": [\"medical_threshold\"], \"levels\": [\"watch\"], \"values\": [150.0], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_spc_upgrade_probe.py",
+    "rc": 1,
+    "verdict": {
+      "alert_count": 1,
+      "level": "warning",
+      "rule": "three_sigma",
+      "value": 145.0,
+      "channels": {
+        "local": 1,
+        "family": 0,
+        "emergency": 0
+      },
+      "status": "failed"
+    },
+    "stdout_tail": "{\"alert_count\": 1, \"level\": \"warning\", \"rule\": \"three_sigma\", \"value\": 145.0, \"channels\": {\"local\": 1, \"family\": 0, \"emergency\": 0}, \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_spc_window_probe.py",
+    "rc": 0,
+    "verdict": {
+      "alerts_before": 0,
+      "rules": [
+        "three_sigma"
+      ],
+      "levels": [
+        "warning"
+      ],
+      "values": [
+        160.0
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"alerts_before\": 0, \"rules\": [\"three_sigma\"], \"levels\": [\"warning\"], \"values\": [160.0], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_spoken_bp_barrier_probe.py",
+    "rc": 1,
+    "verdict": {
+      "asr": "请详细解释为什么血压一百四石笔比九十",
+      "sent": "请详细解释为什么血压（大致正常区间）石笔比九十",
+      "answer": "请详细解释为什么血压一百四石笔比九十",
+      "wav_bytes": 173100,
+      "status": "failed"
+    },
+    "stdout_tail": "{\"asr\": \"请详细解释为什么血压一百四石笔比九十\", \"sent\": \"请详细解释为什么血压（大致正常区间）石笔比九十\", \"answer\": \"请详细解释为什么血压一百四石笔比九十\", \"wav_bytes\": 173100, \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_structured_shield_probe.py",
+    "rc": 0,
+    "verdict": {
+      "allowed": false,
+      "rules": [
+        "dose_single_over_limit",
+        "dose_daily_over_limit",
+        "drug_interaction",
+        "contraindication"
+      ],
+      "audited": true,
+      "audit_has_decision": true,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"allowed\": false, \"rules\": [\"dose_single_over_limit\", \"dose_daily_over_limit\", \"drug_interaction\", \"contraindication\"], \"audited\": true, \"audit_has_decision\": true, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_timeline_alignment_probe.py",
+    "rc": 0,
+    "verdict": {
+      "count": 2,
+      "first_modalities": [
+        "voice",
+        "vital"
+      ],
+      "first_anchor": 100000.0,
+      "first_mean": 250.0,
+      "first_max": 500.0,
+      "second_modalities": [
+        "image"
+      ],
+      "second_anchor": 105000.0,
+      "packet_event": "HE-2",
+      "packet_mean": 0.0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"count\": 2, \"first_modalities\": [\"voice\", \"vital\"], \"first_anchor\": 100000.0, \"first_mean\": 250.0, \"first_max\": 500.0, \"second_modalities\": [\"image\"], \"second_anchor\": 105000.0, \"packet_event\": \"HE-2\", \"packet_mean\": 0.0, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_timeline_context_probe.py",
+    "rc": 0,
+    "verdict": {
+      "event_id": "HE-1",
+      "packet_in_cloud": true,
+      "raw_marker_in_cloud": false,
+      "answer": "结合最近的健康事件来看，先观察血压和睡眠。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"event_id\": \"HE-1\", \"packet_in_cloud\": true, \"raw_marker_in_cloud\": false, \"answer\": \"结合最近的健康事件来看，先观察血压和睡眠。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_two_of_three_probe.py",
+    "rc": 1,
+    "verdict": {
+      "alert_count": 1,
+      "level": "warning",
+      "rule": "two_of_three_2sigma",
+      "value": 141.0,
+      "channels": {
+        "local": 1,
+        "family": 0,
+        "emergency": 0
+      },
+      "status": "failed"
+    },
+    "stdout_tail": "{\"alert_count\": 1, \"level\": \"warning\", \"rule\": \"two_of_three_2sigma\", \"value\": 141.0, \"channels\": {\"local\": 1, \"family\": 0, \"emergency\": 0}, \"status\": \"failed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_verify_threshold_probe.py",
+    "rc": 0,
+    "verdict": {
+      "above_passed": true,
+      "below_passed": false,
+      "confidence_min": 0.4,
+      "below_confidence_check": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"above_passed\": true, \"below_passed\": false, \"confidence_min\": 0.4, \"below_confidence_check\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_vital_dose_barrier_probe.py",
+    "rc": 0,
+    "verdict": {
+      "privacy": "medium",
+      "target": "cloud",
+      "exact_bp": false,
+      "exact_dose": false,
+      "bp_interval": true,
+      "dose_interval": true,
+      "answer": "已按区间说明。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"privacy\": \"medium\", \"target\": \"cloud\", \"exact_bp\": false, \"exact_dose\": false, \"bp_interval\": true, \"dose_interval\": true, \"answer\": \"已按区间说明。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_vital_fastpath_probe.py",
+    "rc": 0,
+    "verdict": {
+      "glucose": 6.2,
+      "heart": 72.0,
+      "heart_answer": "已记录心率 72。",
+      "status": "passed"
+    },
+    "stdout_tail": "{\"glucose\": 6.2, \"heart\": 72.0, \"heart_answer\": \"已记录心率 72。\", \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_vital_semantic_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answer": "已记录血压 140/90。",
+      "title": "体征记录",
+      "tool": "体征记录工具已闭环",
+      "entities": [
+        "血压趋势:偏高"
+      ],
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answer\": \"已记录血压 140/90。\", \"title\": \"体征记录\", \"tool\": \"体征记录工具已闭环\", \"entities\": [\"血压趋势:偏高\"], \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_voice_shield_audit_probe.py",
+    "rc": 0,
+    "verdict": {
+      "answers": [
+        "这条用药提醒被安全护盾拦住了，不会写入。布洛芬与已提及的过敏史冲突。请按说明书剂量并咨询医生。",
+        "这条用药提醒被安全护盾拦住了，不会写入。二甲双胍与已提及的肾功能不全存在禁忌。请按说明书剂量并咨询医生。"
+      ],
+      "cards": [],
+      "audit_ids": [
+        "aud-voice-1",
+        "aud-voice-2"
+      ],
+      "decisions": [
+        "blocked",
+        "blocked"
+      ],
+      "summaries": [
+        "提醒我晚上八点吃布洛芬二百毫克，对布洛芬过敏",
+        "提醒我晚上八点吃二甲双胍五百毫克，肾功能不全"
+      ],
+      "reasons": [
+        "布洛芬与已提及的过敏史冲突",
+        "二甲双胍与已提及的肾功能不全存在禁忌"
+      ],
+      "journal_has_schedule": false,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"answers\": [\"这条用药提醒被安全护盾拦住了，不会写入。布洛芬与已提及的过敏史冲突。请按说明书剂量并咨询医生。\", \"这条用药提醒被安全护盾拦住了，不会写入。二甲双胍与已提及的肾功能不全存在禁忌。请按说明书剂量并咨询医生。\"], \"cards\": [], \"audit_ids\": [\"aud-voice-1\", \"aud-voice-2\"], \"decisions\": [\"blocked\", \"blocked\"], \"summaries\": [\"提醒我晚上八点吃布洛芬二百毫克，对布洛芬过敏\", \"提醒我晚上八点吃二甲双胍五百毫克，肾功能不全\"], \"reasons\": [\"布洛芬与已提及的过敏史冲突\", \"二甲双胍与已提及的肾功能不全存在禁忌\"], \"journal_has_schedule\": false, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  },
+  {
+    "probe": "cpp_weak_network_probe.py",
+    "rc": 0,
+    "verdict": {
+      "target": "local",
+      "reason": "网络不可用，强制本地",
+      "answer": "弱网时由端侧说明。",
+      "cloud_hits": 0,
+      "status": "passed"
+    },
+    "stdout_tail": "{\"target\": \"local\", \"reason\": \"网络不可用，强制本地\", \"answer\": \"弱网时由端侧说明。\", \"cloud_hits\": 0, \"status\": \"passed\"}\n",
+    "stderr_tail": ""
+  }
+]

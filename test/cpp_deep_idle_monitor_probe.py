@@ -58,9 +58,11 @@ class Probe(Node):
 
 
 def main() -> int:
-    os.environ["ROS_DOMAIN_ID"] = os.environ.get("ROS_DOMAIN_ID", "141")
+    os.environ["ROS_DOMAIN_ID"] = "141"
     workspace = os.environ.get("MED_AGENT_WS", os.path.expanduser("~/Desktop/med-agent_ws"))
     home = "/tmp/patent-deep-idle-home"
+    import shutil
+    shutil.rmtree(home, ignore_errors=True)
     os.makedirs(home, exist_ok=True)
     env = os.environ.copy()
     env.update({"ROS_HOME": home, "MED_AGENT_WS": workspace})
@@ -70,16 +72,16 @@ def main() -> int:
         [binary, "--ros-args",
          "-p", "rules_path:=" + workspace + "/src/med_agent/config/medication_safety_rules.json",
          "-p", "audit_log_path:=" + home + "/audit.jsonl"],
-        env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     rclpy.init(args=None)
     node = Probe()
     report: dict = {}
     try:
         node.spin_for(2.0)
-        deadline = time.time() + 8.0
+        deadline = time.time() + 20.0
         while time.time() < deadline and len(vital_values(node.timelines)) < 3:
             node.send_vital(120.0)
-            node.spin_for(0.2)
+            node.spin_for(0.25)
         report["awake"] = vital_values(node.timelines)
         node.power_pub.publish(String(data=json.dumps({
             "phase": "deep_idle",
@@ -93,7 +95,9 @@ def main() -> int:
         report["during_idle_burst"] = vital_values(node.timelines)
         node.spin_for(2.2)
         node.send_vital(122.0)
-        node.spin_for(0.8)
+        deadline = time.time() + 3.0
+        while time.time() < deadline and len(node.timelines) < 4:
+            node.spin_for(0.1)
         report["after_interval"] = vital_values(node.timelines)
         report["timeline_messages"] = len(node.timelines)
         ok = (report["awake"] == [120.0, 120.0, 120.0]

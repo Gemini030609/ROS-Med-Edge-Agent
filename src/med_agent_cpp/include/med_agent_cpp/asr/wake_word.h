@@ -41,4 +41,32 @@ inline std::pair<std::string, std::string> strip_wake_prefix(const std::string& 
     return {"", ""};
 }
 
+// Vosk inserts spaces between Chinese words. Drop those spaces so later
+// rules see the same phrase a person typed.
+inline std::string compact_cjk_spaces(const std::string& text) {
+    std::string out;
+    out.reserve(text.size());
+    for (size_t index = 0; index < text.size(); ++index) {
+        if (text[index] == ' ' && !out.empty() && index + 1 < text.size() &&
+            static_cast<unsigned char>(out.back()) >= 0x80 &&
+            static_cast<unsigned char>(text[index + 1]) >= 0x80) {
+            continue;
+        }
+        out.push_back(text[index]);
+    }
+    return out;
+}
+
+// The small Chinese model repeatedly hears the reminder object 喝水 as 和谁.
+// Only rewrite that pair when it is the whole remainder of a reminder.
+inline std::string repair_reminder_homophone(std::string text) {
+    if (text.find("提醒") == std::string::npos) return text;
+    const std::string heard = "和谁";
+    if (text.size() >= heard.size() &&
+        text.compare(text.size() - heard.size(), heard.size(), heard) == 0) {
+        text.replace(text.size() - heard.size(), heard.size(), "喝水");
+    }
+    return text;
+}
+
 }  // namespace med_agent_cpp

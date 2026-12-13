@@ -57,7 +57,10 @@ class Proxy(BaseHTTPRequestHandler):
         OBSERVED["phone_in_request"] = PHONE in visible
         OBSERVED["exact_bp_in_request"] = BP in visible
         OBSERVED["phone_left_on_device"] = "手机号留在端侧" in visible
-        OBSERVED["bp_sent_as_interval"] = "按区间描述" in visible
+        # The barrier rewrites the exact reading into a band, e.g. 血压（偏高区间）.
+        OBSERVED["bp_sent_as_interval"] = ("血压（偏高区间）" in visible
+                                           or "血压（偏低区间）" in visible
+                                           or "血压（大致正常区间）" in visible)
         request = urllib.request.Request(
             os.environ.get("CLOUD_UPSTREAM", "https://api.deepseek.com/v1/chat/completions"),
             data=body,
@@ -110,7 +113,7 @@ class Probe(Node):
 
 
 def main() -> int:
-    key = sys.stdin.readline().strip()
+    key = sys.stdin.readline().strip() or os.environ.get("DEEPSEEK_API_KEY", "").strip()
     if not key:
         print(json.dumps({"status": "failed", "reason": "missing_api_key"}, ensure_ascii=False))
         return 2

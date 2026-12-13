@@ -1,0 +1,119 @@
+"""Spoken Chinese blood pressure and glucose leave as bands and restore locally."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+CLOUD_BODIES: list[str] = []
+TEXT = "请详细解释为什么血压一百四十比九十和血糖六点二需要一起看。"
+
+
+class Cloud(BaseHTTPRequestHandler):
+    def do_POST(self) -> None:
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length).decode("utf-8", errors="replace")
+        try:
+            body = json.loads(raw)
+            CLOUD_BODIES.append(json.dumps(body, ensure_ascii=False))
+            messages = body.get("messages", [])
+            echoed = next(item.get("content", "") for item in reversed(messages) if item.get("role") == "user")
+        except (json.JSONDecodeError, StopIteration, AttributeError):
+            CLOUD_BODIES.append(raw)
+            echoed = raw
+        payload = json.dumps(
+            {"choices": [{"message": {"content": echoed}}]},
+            ensure_ascii=False,
+        ).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def log_message(self, format: str, *args) -> None:
+        return
+
+
+def user_text(body: str) -> str:
+    try:
+        messages = json.loads(body).get("messages", [])
+        return next(item.get("content", "") for item in reversed(messages) if item.get("role") == "user")
+    except (json.JSONDecodeError, StopIteration, AttributeError):
+        return body
+
+
+def main() -> int:
+    os.environ["ROS_DOMAIN_ID"] = "222"
+    import rclpy
+    from rclpy.node import Node
+    from std_msgs.msg import String
+
+    class Probe(Node):
+        def __init__(self) -> None:
+            super().__init__("cpp_chinese_vital_probe")
+            self.answers = []
+            self.create_subscription(String, "/text_response", lambda msg: self.answers.append(msg.data), 10)
+            self.asr = self.create_publisher(String, "/asr_result", 10)
+
+    workspace = os.environ.get("MED_AGENT_WS", os.path.expanduser("~/Desktop/med-agent_ws"))
+    cloud = ThreadingHTTPServer(("127.0.0.1", 0), Cloud)
+    threading.Thread(target=cloud.serve_forever, daemon=True).start()
+    home = "/tmp/patent-chinese-vital-home"
+    os.makedirs(home, exist_ok=True)
+    env = os.environ.copy()
+    env.update({
+        "ROS_DOMAIN_ID": "222",
+        "ROS_HOME": home,
+        "MED_AGENT_WS": workspace,
+        "DEEPSEEK_API_KEY": "probe",
+        "MED_AGENT_CLOUD_BASE_URL": f"http://127.0.0.1:{cloud.server_address[1]}/v1/chat/completions",
+        "MED_AGENT_CLOUD_MODEL": "deepseek-chat",
+    })
+    agent = subprocess.Popen(
+        [workspace + "/install/med_agent_cpp/lib/med_agent_cpp/agent_cpp_node", "--ros-args",
+         "-p", "rag_enabled:=false", "-p", "power_apply:=false", "-p", "lease_ttl_sec:=12.0"],
+        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    rclpy.init(args=None)
+    node = Probe()
+    try:
+        deadline = time.time() + 2
+        while time.time() < deadline:
+            rclpy.spin_once(node, timeout_sec=0.1)
+        node.asr.publish(String(data=TEXT))
+        deadline = time.time() + 12
+        while time.time() < deadline and not (node.answers and CLOUD_BODIES):
+            rclpy.spin_once(node, timeout_sec=0.1)
+        sent = user_text(CLOUD_BODIES[-1]) if CLOUD_BODIES else ""
+        answer = node.answers[-1] if node.answers else ""
+        report = {"sent": sent, "answer": answer}
+        ok = (
+            "一百四十" not in sent
+            and "九十" not in sent
+            and "六点二" not in sent
+            and "血压（偏高区间）" in sent
+            and "血糖（大致正常区间）" in sent
+            and "血压一百四十比九十" in answer
+            and "血糖六点二" in answer
+        )
+        report["status"] = "passed" if ok else "failed"
+        print(json.dumps(report, ensure_ascii=False))
+        return 0 if ok else 1
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+        cloud.shutdown()
+        agent.terminate()
+        try:
+            agent.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            agent.kill()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

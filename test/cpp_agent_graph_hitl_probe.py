@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ROS black-box checks for C++ Agent graph retrieval and medication HITL."""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -47,7 +48,16 @@ def main():
     if len(sys.argv) != 2:
         raise SystemExit("usage: cpp_agent_graph_hitl_probe.py /path/to/agent_cpp_node")
     log_path = "/tmp/cpp_agent_graph_hitl.log"
-    process = subprocess.Popen([sys.argv[1]], stdout=open(log_path, "w"), stderr=subprocess.STDOUT)
+    home = "/tmp/cpp-agent-graph-hitl-home"
+    for stale in (home,):
+        subprocess.run(["rm", "-rf", stale], check=False)
+    os.makedirs(home, exist_ok=True)
+    env = os.environ.copy()
+    env.update({"ROS_HOME": home})
+    process = subprocess.Popen(
+        [sys.argv[1], "--ros-args", "-p", "hitl_reminder_confirm:=true",
+         "-p", "power_apply:=false"],
+        stdout=open(log_path, "w"), stderr=subprocess.STDOUT, env=env)
     rclpy.init()
     node = Probe()
     checks = []

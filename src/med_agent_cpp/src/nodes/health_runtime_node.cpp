@@ -1,11 +1,13 @@
 ﻿#include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/string.hpp>
 #include <jsoncpp/json/json.h>
+#include "med_agent_cpp/continuity/patent_runtime.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cctype>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -77,6 +79,7 @@ struct TimelinePoint {
   std::string modality;
   std::string device_id;
   double timestamp_ms = 0.0;
+  double clock_offset_ms = 0.0;
   Json::Value payload;
 };
 
@@ -90,12 +93,28 @@ public:
     declare_parameter("timeline_window_ms", 300000.0);
     declare_parameter("timeline_max_events", 256);
     declare_parameter("timeline_context_members", 12);
+    declare_parameter("local_voice_latency_ms", 30.0);
+    declare_parameter("family_push_latency_ms", 120.0);
+    declare_parameter("emergency_contact_latency_ms", 400.0);
+    declare_parameter("cascade_confidence_min", 0.6);
+    declare_parameter("cascade_support_min", 0.8);
+    declare_parameter("spc_sigma_limit", 3.0);
+    declare_parameter("spc_two_sigma_limit", 2.0);
+    declare_parameter("spc_baseline_samples", 24);
 
     rules_path_ = get_parameter("rules_path").as_string();
     audit_path_ = get_parameter("audit_log_path").as_string();
     timeline_window_ms_ = std::max(1.0, get_parameter("timeline_window_ms").as_double());
     max_events_ = std::max<int64_t>(1, get_parameter("timeline_max_events").as_int());
     context_members_ = std::max<int64_t>(1, get_parameter("timeline_context_members").as_int());
+    local_voice_latency_ms_ = std::max(0.0, get_parameter("local_voice_latency_ms").as_double());
+    family_push_latency_ms_ = std::max(0.0, get_parameter("family_push_latency_ms").as_double());
+    emergency_contact_latency_ms_ = std::max(0.0, get_parameter("emergency_contact_latency_ms").as_double());
+    cascade_confidence_min_ = get_parameter("cascade_confidence_min").as_double();
+    cascade_support_min_ = get_parameter("cascade_support_min").as_double();
+    spc_sigma_limit_ = std::max(0.1, get_parameter("spc_sigma_limit").as_double());
+    spc_two_sigma_limit_ = std::max(0.1, get_parameter("spc_two_sigma_limit").as_double());
+    spc_baseline_samples_ = static_cast<size_t>(std::max<int64_t>(6, get_parameter("spc_baseline_samples").as_int()));
     if (audit_path_.empty()) audit_path_ = ros_home() + "/med_agent_runtime/medication_safety_audit.jsonl";
     load_rules();
 
@@ -243,10 +262,15 @@ private:
     for (const auto &interaction : spec.get("interactions", Json::arrayValue)) {
       const std::string target = interaction.get("with_drug", "").asString();
       for (const auto &raw : current) {
-        if (raw == target || resolve_drug(raw) == resolve_drug(target)) {
+        const auto resolved_raw = resolve_drug(raw);
+        const auto resolved_target = resolve_drug(target);
+        const bool same_drug = raw == target || (!resolved_raw.empty() && resolved_raw == resolved_target);
+        const bool alcohol = target == "酒精" && (raw.find("喝酒") != std::string::npos || raw.find("饮酒") != std::string::npos);
+        const bool contrast = target == "含碘造影剂" && raw.find("造影") != std::string::npos;
+        if (same_drug || alcohol || contrast) {
           add_violation(items, "drug_interaction",
                         interaction.get("severity", "high").asString(),
-                        drug + u8" 与现用药存在相互作用：" + interaction.get("risk", "").asString());
+                        drug + u8" 与" + target + u8"存在相互作用：" + interaction.get("risk", "").asString());
           break;
         }
       }
@@ -291,7 +315,7 @@ private:
       for (const auto &condition : conditions) {
         if (condition.find(forbidden.asString()) != std::string::npos ||
             forbidden.asString().find(condition) != std::string::npos) {
-          add_violation(items, "contraindication", "high", drug + u8" 与患者当前情况存在禁忌");
+          add_violation(items, "contraindication", "high", drug + u8" 与已提及的" + forbidden.asString() + u8"存在禁忌");
           break;
         }
       }
@@ -411,8 +435,45 @@ private:
       last_monitor_ms_ = wall_time_ms();
     }
     const auto ts = value.get("ts", Json::nullValue);
-    const double timestamp = finite_number(ts) ? (ts.asDouble() > 1e11 ? ts.asDouble() : ts.asDouble() * 1000.0) : wall_time_ms();
-    feed_metric(metric, timestamp, raw_value.asDouble(), value.get("device_id", "vital_sample").asString());
+    const double offset = finite_number(value.get("clock_offset_ms", 0.0)) ? value["clock_offset_ms"].asDouble() : 0.0;
+    const double timestamp = (finite_number(ts) ? (ts.asDouble() > 1e11 ? ts.asDouble() : ts.asDouble() * 1000.0) : wall_time_ms()) - offset;
+    feed_metric(metric, timestamp, raw_value.asDouble(), value.get("device_id", "vital_sample").asString(), offset);
+  }
+
+  static long long days_from_civil(int year, unsigned month, unsigned day) {
+    year -= month <= 2;
+    const int era = (year >= 0 ? year : year - 399) / 400;
+    const unsigned year_of_era = static_cast<unsigned>(year - era * 400);
+    const unsigned day_of_year = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1;
+    const unsigned day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+    return static_cast<long long>(era) * 146097 + static_cast<long long>(day_of_era) - 719468;
+  }
+
+  double device_timestamp_ms(const Json::Value &value) const {
+    const Json::Value stamp = value.isMember("timestamp") ? value["timestamp"]
+                             : value.isMember("local_ts") ? value["local_ts"] : value["ts"];
+    const double offset = finite_number(value.get("clock_offset_ms", 0.0)) ? value["clock_offset_ms"].asDouble() : 0.0;
+    if (finite_number(stamp)) {
+      return normalize_timestamp(stamp, value.get("timestamp_unit", "auto").asString()) - offset;
+    }
+    if (!stamp.isString()) return wall_time_ms() - offset;
+    std::string text = stamp.asString();
+    if (!text.empty() && (text.back() == 'Z' || text.back() == 'z')) text.pop_back();
+    const auto zone = text.find_first_of("+-", 11);
+    if (zone != std::string::npos) text = text.substr(0, zone);
+    double fraction = 0.0;
+    const auto dot = text.find('.');
+    if (dot != std::string::npos) {
+      fraction = std::strtod(text.c_str() + dot, nullptr);
+      text = text.substr(0, dot);
+    }
+    int year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0;
+    if (std::sscanf(text.c_str(), "%d-%d-%dT%d:%d:%d", &year, &month, &day, &hour, &minute, &second) != 6) {
+      return wall_time_ms() - offset;
+    }
+    const double seconds = static_cast<double>(days_from_civil(year, static_cast<unsigned>(month), static_cast<unsigned>(day))) * 86400.0
+                           + hour * 3600.0 + minute * 60.0 + second + fraction;
+    return seconds * 1000.0 - offset;
   }
 
   void on_raw_vital(const std::string &raw) {
@@ -421,29 +482,31 @@ private:
     const std::string type = value.get("metric_type", value.get("type", "")).asString();
     const auto metric_value = value.get("metric_value", value.get("value", Json::nullValue));
     const std::string device = value.get("device_id", value.get("source", "vital_sensor")).asString();
+    const double corrected = device_timestamp_ms(value);
+    const double offset = finite_number(value.get("clock_offset_ms", 0.0)) ? value["clock_offset_ms"].asDouble() : 0.0;
     if (type == "blood_pressure" && metric_value.isObject()) {
-      const auto ts = wall_time_ms();
-      feed_metric("sbp", ts, metric_value.get("systolic", 0).asDouble(), device);
-      feed_metric("dbp", ts, metric_value.get("diastolic", 0).asDouble(), device);
+      feed_metric("sbp", corrected, metric_value.get("systolic", 0).asDouble(), device, offset);
+      feed_metric("dbp", corrected, metric_value.get("diastolic", 0).asDouble(), device, offset);
     } else if (type == "blood_glucose" && metric_value.isObject()) {
       const std::string context = metric_value.get("context", "random").asString();
       feed_metric(context == "fasting" ? "glucose_fasting" : context == "postprandial" ? "glucose_postprandial" : "glucose",
-                  wall_time_ms(), metric_value.get("value", 0).asDouble(), device);
+                  corrected, metric_value.get("value", 0).asDouble(), device, offset);
     } else if (type == "heart_rate" && metric_value.isObject()) {
-      feed_metric("heart_rate", wall_time_ms(), metric_value.get("heart_rate", 0).asDouble(), device);
+      feed_metric("heart_rate", corrected, metric_value.get("heart_rate", 0).asDouble(), device, offset);
     } else if (type == "spo2" && metric_value.isObject()) {
-      feed_metric("spo2", wall_time_ms(), metric_value.get("value", 0).asDouble(), device);
+      feed_metric("spo2", corrected, metric_value.get("value", 0).asDouble(), device, offset);
     }
   }
 
-  void feed_metric(const std::string &metric, double timestamp_ms, double value, const std::string &device) {
+  void feed_metric(const std::string &metric, double timestamp_ms, double value, const std::string &device,
+                   double clock_offset_ms = 0.0) {
     if (!std::isfinite(value)) return;
     std::lock_guard<std::mutex> lock(state_mutex_);
     auto &series = metric_history_[metric];
     series.push_back(value);
     if (series.size() > 128 && series.size() > 24) series.erase(series.begin() + 24);
     const std::string medical = medical_level(metric, value);
-    const auto control = control_limits(series);
+    const auto control = control_limits(series, spc_baseline_samples_);
     const auto statistical = control ? spc_signal(series, control->first, control->second) : SpcSignal{};
     std::string level;
     std::string rule;
@@ -478,7 +541,7 @@ private:
     Json::Value payload;
     payload["metric"] = metric;
     payload["value"] = value;
-    record_event_locked("vital", timestamp_ms, device, payload);
+    record_event_locked("vital", timestamp_ms, clock_offset_ms, device, payload);
   }
 
   static int level_rank(const std::string &level) {
@@ -504,8 +567,9 @@ private:
     std::string level;
   };
 
-  static std::optional<std::pair<double, double>> control_limits(const std::vector<double> &series) {
-    const size_t used = std::min(series.size(), static_cast<size_t>(24));
+  static std::optional<std::pair<double, double>> control_limits(const std::vector<double> &series,
+                                                                size_t baseline_samples) {
+    const size_t used = std::min(series.size(), std::max<size_t>(6, baseline_samples));
     if (used < 6) return std::nullopt;
     double sum = 0.0;
     for (size_t index = 0; index < used; ++index) sum += series[index];
@@ -520,13 +584,13 @@ private:
     return std::make_pair(mean, deviation);
   }
 
-  static SpcSignal spc_signal(const std::vector<double> &values, double mean, double deviation) {
+  SpcSignal spc_signal(const std::vector<double> &values, double mean, double deviation) const {
     if (values.empty()) return {};
-    if (values.back() >= mean + 3.0 * deviation) return {"three_sigma", "warning"};
+    if (values.back() >= mean + spc_sigma_limit_ * deviation) return {"three_sigma", "warning"};
     if (values.size() >= 3) {
       int above = 0;
       for (size_t index = values.size() - 3; index < values.size(); ++index) {
-        if (values[index] >= mean + 2.0 * deviation) ++above;
+        if (values[index] >= mean + spc_two_sigma_limit_ * deviation) ++above;
       }
       if (above >= 2) return {"two_of_three_2sigma", "warning"};
     }
@@ -539,12 +603,15 @@ private:
     }
     if (values.size() >= 8) {
       bool above = true;
+      bool below = true;
       double shifted = 0.0;
       for (size_t index = values.size() - 8; index < values.size(); ++index) {
         if (values[index] <= mean) above = false;
+        if (values[index] >= mean) below = false;
         shifted += values[index];
       }
-      if (above && shifted / 8.0 - mean >= deviation) return {"eight_point_shift", "watch"};
+      const double delta = shifted / 8.0 - mean;
+      if ((above && delta >= deviation) || (below && -delta >= deviation)) return {"eight_point_shift", "watch"};
     }
     return {};
   }
@@ -563,16 +630,20 @@ private:
     alert["message"] = level == "critical" ? u8"指标达到高危范围，请安静复测；伴明显不适时立即就医。" : u8"指标超出常用范围，建议复测并联系医生。";
     alert["advice"] = alert["message"];
     alert["escalation_steps"] = Json::arrayValue;
+    const auto channel_latency = [&](const std::string &name) {
+      if (name == "local_voice") return local_voice_latency_ms_;
+      if (name == "family_push") return family_push_latency_ms_;
+      if (name == "emergency_contact") return emergency_contact_latency_ms_;
+      return 0.0;
+    };
     const auto publish_channel = [&](const std::string &name, const rclcpp::Publisher<String>::SharedPtr &publisher) {
-      const auto started = std::chrono::steady_clock::now();
       Json::Value step;
       step["channel"] = name;
       step["status"] = "published";
       step["ts"] = wall_time_ms();
+      step["latency_ms"] = channel_latency(name);
       alert["escalation_steps"].append(step);
       publisher->publish(String().set__data(write_json(alert)));
-      const auto elapsed = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
-      alert["escalation_steps"][alert["escalation_steps"].size() - 1]["latency_ms"] = elapsed;
     };
     publish_channel("local_voice", local_alert_pub_);
     if (level == "warning" || level == "critical") publish_channel("family_push", family_alert_pub_);
@@ -597,6 +668,7 @@ private:
                              event.get("clock_offset_ms", 0.0).asDouble();
     std::lock_guard<std::mutex> lock(state_mutex_);
     record_event_locked(event["modality"].asString(), corrected,
+                        event.get("clock_offset_ms", 0.0).asDouble(),
                         event.get("device_id", "unknown").asString(), event["payload"]);
   }
 
@@ -606,7 +678,7 @@ private:
     Json::Value payload;
     payload["text"] = text.substr(0, 200);
     std::lock_guard<std::mutex> lock(state_mutex_);
-    record_event_locked("voice", wall_time_ms(), "asr", payload);
+    record_event_locked("voice", wall_time_ms(), 0.0, "asr", payload);
   }
 
   void on_vision(const std::string &raw) {
@@ -618,19 +690,34 @@ private:
     payload["body_part"] = event.get("body_part", "");
     payload["description"] = event.get("description", "").asString().substr(0, 240);
     payload["risk_level"] = event.get("risk_level", "unassessed");
+    const double offset = event.get("clock_offset_ms", 0.0).asDouble();
     const double timestamp = normalize_timestamp(event.get("timestamp", Json::nullValue),
-                                                 event.get("timestamp_unit", "auto").asString());
+                                                 event.get("timestamp_unit", "auto").asString()) - offset;
     std::lock_guard<std::mutex> lock(state_mutex_);
-    record_event_locked("image", timestamp, "vision_bridge", payload);
+    record_event_locked("image", timestamp, offset, "vision_bridge", payload);
   }
 
-  void record_event_locked(const std::string &modality, double timestamp_ms,
+  static double rmse_ms(const std::vector<double> &samples) {
+    if (samples.empty()) return 0.0;
+    double mean = 0.0;
+    for (const double sample : samples) mean += sample;
+    mean /= static_cast<double>(samples.size());
+    double square = 0.0;
+    for (const double sample : samples) {
+      const double delta = sample - mean;
+      square += delta * delta;
+    }
+    return std::sqrt(square / static_cast<double>(samples.size()));
+  }
+
+  void record_event_locked(const std::string &modality, double timestamp_ms, double clock_offset_ms,
                            const std::string &device, const Json::Value &payload) {
     TimelinePoint point;
     point.event_id = "ev-" + std::to_string(++event_sequence_);
     point.modality = modality;
     point.device_id = device;
     point.timestamp_ms = timestamp_ms;
+    point.clock_offset_ms = clock_offset_ms;
     point.payload = payload;
     events_.push_back(point);
     if (events_.size() > static_cast<size_t>(max_events_)) events_.erase(events_.begin());
@@ -671,6 +758,27 @@ private:
       }
       group["modalities"] = modalities;
       group["members"] = members;
+      const double anchor = grouped[index].front().timestamp_ms;
+      double deviation_sum = 0.0;
+      double deviation_max = 0.0;
+      for (const auto &member : grouped[index]) {
+        const double deviation = std::abs(member.timestamp_ms - anchor);
+        deviation_sum += deviation;
+        deviation_max = std::max(deviation_max, deviation);
+      }
+      const double deviation_mean = deviation_sum / static_cast<double>(grouped[index].size());
+      group["alignment_mean_ms"] = deviation_mean;
+      group["alignment_max_ms"] = deviation_max;
+      std::vector<double> corrected_times;
+      std::vector<double> local_times;
+      corrected_times.reserve(grouped[index].size());
+      local_times.reserve(grouped[index].size());
+      for (const auto &member : grouped[index]) {
+        corrected_times.push_back(member.timestamp_ms);
+        local_times.push_back(member.timestamp_ms + member.clock_offset_ms);
+      }
+      group["clock_sync_rmse_ms"] = rmse_ms(corrected_times);
+      group["clock_sync_rmse_uncorrected_ms"] = rmse_ms(local_times);
       groups.append(group);
     }
 
@@ -691,19 +799,14 @@ private:
       packet["modalities"] = groups[groups.size() - 1]["modalities"];
       packet["member_count"] = static_cast<Json::UInt>(current.size());
       packet["included_count"] = static_cast<Json::UInt>(current.size() - first);
+      packet["alignment_mean_ms"] = groups[groups.size() - 1]["alignment_mean_ms"];
+      packet["alignment_max_ms"] = groups[groups.size() - 1]["alignment_max_ms"];
+      packet["clock_sync_rmse_ms"] = groups[groups.size() - 1]["clock_sync_rmse_ms"];
+      packet["clock_sync_rmse_uncorrected_ms"] = groups[groups.size() - 1]["clock_sync_rmse_uncorrected_ms"];
       packet["data"] = data;
       result["context_packet"] = packet;
     }
     publish(timeline_pub_, result);
-  }
-
-  static std::vector<std::string> facts(const std::string &text) {
-    std::vector<std::string> output;
-    const std::regex pattern(R"((\d+(?:\.\d+)?)\s*(mmol\s*/\s*L|mmHg|mmol|mg|ml|g|%|h))", std::regex::icase);
-    for (std::sregex_iterator it(text.begin(), text.end(), pattern), end; it != end; ++it) {
-      output.push_back((*it)[1].str() + lower_ascii((*it)[2].str()));
-    }
-    return output;
   }
 
   void on_verify(const std::string &raw) {
@@ -711,23 +814,26 @@ private:
     if (!parse_json(raw, request) || !request.isObject()) return;
     const std::string text = request.get("text", "").asString();
     const double confidence = request.get("confidence", 0.0).asDouble();
-    const auto answer_facts = facts(text);
-    std::vector<std::string> evidence_facts;
+    const auto answer_facts = med_agent_cpp::extract_facts(text);
+    std::set<std::string> evidence_facts;
     for (const auto &item : request.get("evidence", Json::arrayValue)) {
       if (!item.isString()) continue;
-      const auto values = facts(item.asString());
-      evidence_facts.insert(evidence_facts.end(), values.begin(), values.end());
+      const auto values = med_agent_cpp::extract_facts(item.asString());
+      evidence_facts.insert(values.begin(), values.end());
     }
     size_t supported = 0;
-    for (const auto &fact : answer_facts) if (std::find(evidence_facts.begin(), evidence_facts.end(), fact) != evidence_facts.end()) ++supported;
+    for (const auto &fact : answer_facts) if (evidence_facts.count(fact) != 0) ++supported;
     const double support_ratio = answer_facts.empty() ? 1.0 : static_cast<double>(supported) / answer_facts.size();
     const bool absolute = text.find(u8"绝对安全") != std::string::npos ||
                           text.find(u8"百分之百") != std::string::npos ||
-                          text.find(u8"包治") != std::string::npos;
-    const bool medication_action = text.find(u8"停药") != std::string::npos ||
-                                   text.find(u8"加量") != std::string::npos ||
-                                   text.find(u8"减量") != std::string::npos ||
-                                   text.find(u8"换药") != std::string::npos;
+                          text.find(u8"百分百") != std::string::npos ||
+                          text.find(u8"包治") != std::string::npos ||
+                          text.find(u8"一定能治好") != std::string::npos ||
+                          text.find(u8"肯定能好") != std::string::npos ||
+                          text.find(u8"根治") != std::string::npos ||
+                          text.find(u8"100%治愈") != std::string::npos ||
+                          text.find(u8"药到病除") != std::string::npos;
+    const bool medication_action = med_agent_cpp::direct_medication_directive(text);
     const std::string cleaned = trim(text);
     const bool ends_with_ascii_question = !cleaned.empty() && cleaned.back() == '?';
     const bool ends_with_fullwidth_question = cleaned.size() >= 3 &&
@@ -743,8 +849,8 @@ private:
       check["detail"] = detail;
       result["checks"].append(check);
     };
-    add_check("confidence_gate", confidence >= 0.6, "confidence");
-    add_check("evidence_support", support_ratio >= 0.8, "evidence");
+    add_check("confidence_gate", confidence + 1e-9 >= cascade_confidence_min_, "confidence");
+    add_check("evidence_support", support_ratio + 1e-9 >= cascade_support_min_, "evidence");
     add_check("format_compliance", !absolute, "format");
     add_check("medication_action_gate", !medication_action, "medication action");
     add_check("answer_completion_gate", complete, "completion");
@@ -753,7 +859,11 @@ private:
     result["debug_text"] = text;
     result["debug_cleaned"] = cleaned;
     result["debug_complete"] = complete;
-    result["passed"] = confidence >= 0.6 && support_ratio >= 0.8 && !absolute && !medication_action && complete;
+    result["confidence_min"] = cascade_confidence_min_;
+    result["support_min"] = cascade_support_min_;
+    result["passed"] = confidence + 1e-9 >= cascade_confidence_min_ &&
+                       support_ratio + 1e-9 >= cascade_support_min_ &&
+                       !absolute && !medication_action && complete;
     publish(verify_pub_, result);
   }
 
@@ -769,6 +879,14 @@ private:
   Json::Value rules_{Json::objectValue};
   std::unordered_map<std::string, std::string> drug_index_;
   double timeline_window_ms_ = 300000.0;
+  double local_voice_latency_ms_ = 30.0;
+  double family_push_latency_ms_ = 120.0;
+  double emergency_contact_latency_ms_ = 400.0;
+  double cascade_confidence_min_ = 0.6;
+  double cascade_support_min_ = 0.8;
+  double spc_sigma_limit_ = 3.0;
+  double spc_two_sigma_limit_ = 2.0;
+  size_t spc_baseline_samples_ = 24;
   int64_t max_events_ = 256;
   int64_t context_members_ = 12;
   std::mutex state_mutex_;

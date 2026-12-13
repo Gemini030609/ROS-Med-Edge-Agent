@@ -169,9 +169,10 @@ target_include_directories(continuity_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/
 target_link_libraries(continuity_probe jsoncpp_lib OpenSSL::Crypto)
 install(TARGETS continuity_probe DESTINATION lib/${PROJECT_NAME})
 
-add_executable(health_runtime_cpp_node src/nodes/health_runtime_node.cpp)
+add_executable(health_runtime_cpp_node src/nodes/health_runtime_node.cpp src/continuity/patent_runtime.cpp)
 ament_target_dependencies(health_runtime_cpp_node rclcpp std_msgs)
-target_link_libraries(health_runtime_cpp_node jsoncpp_lib)
+target_include_directories(health_runtime_cpp_node PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(health_runtime_cpp_node jsoncpp_lib OpenSSL::Crypto)
 install(TARGETS health_runtime_cpp_node DESTINATION lib/${PROJECT_NAME})
 
 add_executable(health_analysis_cpp_node src/nodes/health_analysis_node.cpp)

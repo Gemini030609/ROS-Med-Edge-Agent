@@ -23,6 +23,9 @@ using namespace std::chrono_literals;
 class AsrCppNode : public rclcpp::Node {
 public:
     AsrCppNode() : Node("asr_node") {
+        session_id_ = "sess-asr-" + std::to_string(
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::system_clock::now().time_since_epoch()).count());
         declare_parameter("vosk_model_path", "");
         declare_parameter("mic_index", -1);
         declare_parameter("wake_ack_enabled", true);
@@ -230,8 +233,10 @@ public:
     }
 
 private:
-    void handle_recognition(const std::string& text) {
+    void handle_recognition(const std::string& raw) {
         if (muted_requested_.load() || capture_muted_.load()) return;
+        const auto text = med_agent_cpp::repair_reminder_homophone(
+            med_agent_cpp::compact_cjk_spaces(raw));
         RCLCPP_INFO(get_logger(), "ASR recognized: %s", text.c_str());
         auto [wake, remainder] = med_agent_cpp::strip_wake_prefix(text);
         if (busy_.load() && wake.empty()) {
@@ -277,8 +282,11 @@ private:
         sent_at_ = std::chrono::steady_clock::now();
         pending_turn_id_.clear();
         current_input_ = text;
+        Json::Value utterance;
+        utterance["text"] = text;
+        utterance["session_id"] = session_id_;
         auto msg = std_msgs::msg::String();
-        msg.data = text;
+        msg.data = Json::writeString(Json::StreamWriterBuilder(), utterance);
         if (interrupt) {
             RCLCPP_INFO(get_logger(), "VOICE BARGE-IN");
             interrupt_pub_->publish(msg);
@@ -444,6 +452,7 @@ private:
     std::chrono::steady_clock::time_point task_done_at_ = std::chrono::steady_clock::now();
     std::string pending_turn_id_;
     std::string current_input_;
+    std::string session_id_;
     std::unordered_map<std::string, bool> completed_turns_;
     bool awaiting_idle_command_ = false;
     bool followup_active_ = false;

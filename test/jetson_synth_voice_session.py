@@ -15,6 +15,7 @@ from pathlib import Path
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
 
 
@@ -22,7 +23,7 @@ ROOT = Path(os.environ.get("MED_AGENT_WS", Path.home() / "Desktop/med-agent_ws")
 BIN = ROOT / "install/med_agent_cpp/lib/med_agent_cpp"
 MODEL = ROOT / "src/med_agent/MODELS/tts/zh/zh_CN-huayan-medium.onnx"
 PIPER = ROOT / "med-agent/bin/piper"
-PROMPT = "你好你好，提醒我晚上八点喝水"
+PROMPT = os.environ.get("SYNTH_PROMPT", "你好你好，提醒我晚上八点喝水")
 SINK = "med_agent_synth_voice"
 DOMAIN = os.environ.get("ROS_DOMAIN_ID", "93")
 
@@ -101,11 +102,16 @@ def main():
         ]
         rclpy.init()
         node = Node("synth_voice_session")
-        seen = {key: [] for key in ("asr", "text", "hitl", "turn")}
+        seen = {key: [] for key in ("asr", "text", "hitl", "turn", "trace", "card")}
         for topic, key in (("/asr_result", "asr"), ("/text_response", "text"),
                            ("/hitl_approval_request", "hitl"),
-                           ("/tts_turn_playback_done", "turn")):
+                           ("/tts_turn_playback_done", "turn"),
+                           ("/display_card", "card")):
             node.create_subscription(String, topic, lambda msg, key=key: seen[key].append(msg.data), 20)
+        trace_qos = QoSProfile(depth=4, reliability=ReliabilityPolicy.RELIABLE,
+                               durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        node.create_subscription(String, "/continuity_trace",
+                                 lambda msg: seen["trace"].append(msg.data), trace_qos)
         deadline = time.monotonic() + 40
         while time.monotonic() < deadline:
             rclpy.spin_once(node, timeout_sec=0.2)
@@ -123,11 +129,29 @@ def main():
         while time.monotonic() < deadline and not seen["turn"]:
             rclpy.spin_once(node, timeout_sec=0.2)
         wavs = sorted(work.glob("tts_*.wav"))
+        def show(raw: str) -> str:
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError:
+                return raw
+            if isinstance(parsed, dict) and "text" in parsed:
+                return parsed["text"]
+            return raw
+
         result.update({
-            "asr": seen["asr"],
+            "asr": [show(item) for item in seen["asr"]],
+            "asr_session": [json.loads(item).get("session_id", "") for item in seen["asr"] if item.startswith("{")],
             "response": seen["text"],
             "hitl": seen["hitl"],
             "turn": seen["turn"],
+            "cards": [json.loads(item).get("title") for item in seen["card"]],
+            "trace_session": [
+                json.loads(item).get("session_id", "") for item in seen["trace"] if item.startswith("{")
+            ],
+            "entities": [
+                json.loads(item).get("semantic_checkpoint", {}).get("entities_generalized", [])
+                for item in seen["trace"] if item.startswith("{")
+            ],
             "tts_wavs": [{"name": item.name, "bytes": item.stat().st_size} for item in wavs],
             "asr_log_tail": (work / "asr.log").read_text(encoding="utf-8", errors="replace")[-1500:],
         })
