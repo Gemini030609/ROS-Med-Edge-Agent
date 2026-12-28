@@ -182,11 +182,11 @@ vision_bridge_node:
 
 web_ui_node:
   ros__parameters:
-    web_ui_host: "127.0.0.1"
+    web_ui_host: "0.0.0.0"
     web_ui_port: 8080
     private_scene: "home"
     web_ui_password: ""
-    web_ui_ip_whitelist: []
+    web_ui_ip_whitelist: ["127.0.0.1"]
     camera_device: 0
     camera_width: 640
     camera_height: 480

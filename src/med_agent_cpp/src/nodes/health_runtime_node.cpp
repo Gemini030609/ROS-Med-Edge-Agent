@@ -21,6 +21,10 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#ifndef _WIN32
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 
 namespace fs = std::filesystem;
 using String = std_msgs::msg::String;
@@ -67,6 +71,13 @@ std::string random_id() {
   std::ostringstream stream;
   stream << std::hex << generator();
   return stream.str().substr(0, 16);
+}
+
+std::string utf8_prefix(const std::string &text, size_t max_bytes) {
+  if (text.size() <= max_bytes) return text;
+  size_t end = max_bytes;
+  while (end > 0 && (static_cast<unsigned char>(text[end]) & 0xC0) == 0x80) --end;
+  return text.substr(0, end);
 }
 
 std::string ros_home() {
@@ -346,10 +357,22 @@ private:
       row["ts"] = wall_time_ms();
       row["request"] = request;
       row["decision"] = decision;
+      const std::string line = write_json(row) + "\n";
+#ifndef _WIN32
+      const int fd = ::open(audit_path_.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+      if (fd < 0) return false;
+      const auto wrote = ::write(fd, line.data(), line.size());
+      const bool ok = (wrote == static_cast<ssize_t>(line.size()));
+      if (ok) ::fsync(fd);
+      ::close(fd);
+      return ok;
+#else
       std::ofstream output(audit_path_, std::ios::app);
       if (!output) return false;
-      output << write_json(row) << "\n";
+      output << line;
+      output.flush();
       return true;
+#endif
     } catch (...) {
       return false;
     }
@@ -676,7 +699,7 @@ private:
     const std::vector<std::string> markers = {u8"健康", u8"头晕", u8"血压", u8"血糖", u8"心率", u8"皮肤", u8"拍照"};
     if (!std::any_of(markers.begin(), markers.end(), [&](const auto &marker) { return text.find(marker) != std::string::npos; })) return;
     Json::Value payload;
-    payload["text"] = text.substr(0, 200);
+    payload["text"] = utf8_prefix(text, 200);
     std::lock_guard<std::mutex> lock(state_mutex_);
     record_event_locked("voice", wall_time_ms(), 0.0, "asr", payload);
   }
@@ -688,7 +711,7 @@ private:
     Json::Value payload;
     payload["record_id"] = event.get("record_id", "");
     payload["body_part"] = event.get("body_part", "");
-    payload["description"] = event.get("description", "").asString().substr(0, 240);
+    payload["description"] = utf8_prefix(event.get("description", "").asString(), 240);
     payload["risk_level"] = event.get("risk_level", "unassessed");
     const double offset = event.get("clock_offset_ms", 0.0).asDouble();
     const double timestamp = normalize_timestamp(event.get("timestamp", Json::nullValue),

@@ -37,6 +37,8 @@ public:
         declare_parameter("task_gate_timeout_sec", 120.0);
         declare_parameter("followup_window_sec", 8.0);
         declare_parameter("barge_in_decision_timeout_sec", 8.0);
+        declare_parameter("barge_in_require_wake_word", true);
+        declare_parameter("playback_tail_cooldown_sec", 1.2);
         declare_parameter("test_command", "");
 
         std::string vosk_path = get_parameter("vosk_model_path").as_string();
@@ -53,6 +55,8 @@ public:
         task_gate_timeout_ = std::max(0.0, get_parameter("task_gate_timeout_sec").as_double());
         followup_window_ = std::max(0.0, get_parameter("followup_window_sec").as_double());
         barge_in_timeout_ = std::max(1.0, get_parameter("barge_in_decision_timeout_sec").as_double());
+        barge_in_require_wake_word_ = get_parameter("barge_in_require_wake_word").as_bool();
+        playback_tail_cooldown_ = std::max(0.0, get_parameter("playback_tail_cooldown_sec").as_double());
 
         RCLCPP_INFO(get_logger(), "Loading Vosk: %s", vosk_path.c_str());
         if (!engine_.load_model(vosk_path)) {
@@ -77,14 +81,22 @@ public:
 
         int dev_idx = mic_idx;
         if (dev_idx < 0) {
+            int fallback_idx = -1;
             for (const auto& d : med_agent_cpp::AudioCapturer::enumerate_devices()) {
                 if (d.max_input_channels <= 0) continue;
-                if (d.name.find("sysdefault") != std::string::npos ||
-                    d.name.find("pulse") != std::string::npos ||
-                    d.name.find("default") != std::string::npos) {
-                    dev_idx = d.index; break;
+                // Prefer PulseAudio first so PortAudio captures from PulseAudio's
+                // default source (including module-echo-cancel WebRTC AEC).
+                if (d.name.find("pulse") != std::string::npos) {
+                    dev_idx = d.index;
+                    break;
+                }
+                if (fallback_idx < 0 &&
+                    (d.name.find("default") != std::string::npos ||
+                     d.name.find("sysdefault") != std::string::npos)) {
+                    fallback_idx = d.index;
                 }
             }
+            if (dev_idx < 0) dev_idx = fallback_idx;
         }
         if (!capturer_->open(dev_idx)) {
             RCLCPP_ERROR(get_logger(), "Audio device %d open failed", dev_idx);
@@ -174,18 +186,28 @@ public:
                     capture_muted_.store(false);
                     publish_state(busy_.load() ? "processing" : "idle");
                 }
+                const int64_t drain_until = drain_until_ns_.load();
+                if (drain_until > 0 && now_ns() < drain_until) {
+                    std::this_thread::sleep_for(30ms);
+                    continue;
+                }
                 const auto epoch = recognition_epoch_.load();
                 std::string text = engine_.listen_once_interruptible(*capturer_,
                     [this, epoch](const std::string& p) {
                         RCLCPP_DEBUG(get_logger(), "ASR partial: %s", p.c_str());
                         if (recognition_epoch_.load() != epoch || !busy_.load()) return;
-                        if (!meaningful_candidate(p)) return;
+                        if (barge_in_require_wake_word_) {
+                            auto [w, _] = med_agent_cpp::strip_wake_prefix(med_agent_cpp::compact_cjk_spaces(p));
+                            if (w.empty()) return;
+                        } else if (!meaningful_candidate(p)) {
+                            return;
+                        }
                         pause_tentative();
                     }, nullptr, sample_rate_hz_, max_silence_frames_,
                     [this, epoch]() { return !rclcpp::ok() || muted_requested_.load() ||
                         recognition_epoch_.load() != epoch; },
                     [this, epoch]() {
-                        if (recognition_epoch_.load() == epoch && busy_.load())
+                        if (!barge_in_require_wake_word_ && recognition_epoch_.load() == epoch && busy_.load())
                             pause_tentative();
                     });
                 if (recognition_epoch_.load() != epoch) continue;
@@ -240,12 +262,25 @@ private:
         RCLCPP_INFO(get_logger(), "ASR recognized: %s", text.c_str());
         auto [wake, remainder] = med_agent_cpp::strip_wake_prefix(text);
         if (busy_.load() && wake.empty()) {
+            if (barge_in_require_wake_word_) {
+                // Prevent self-echo during TTS playback from looping back into the Agent;
+                // user can still barge in anytime by saying the wake word ("你好你好 + ...").
+                RCLCPP_DEBUG(get_logger(), "Ignored non-wake speech during playback (echo guard): %s", text.c_str());
+                resume_tentative();
+                return;
+            }
             if (meaningful_candidate(text)) {
                 tentative_pause_.store(false);
                 send_cmd(text, true);
             } else {
                 resume_tentative();
             }
+            return;
+        }
+        // Drop residual speaker tail echo right after TTS playback finishes.
+        if (!busy_.load() && wake.empty() && playback_tail_cooldown_ > 0.0 &&
+            std::chrono::steady_clock::now() < playback_tail_until_ && !meaningful_candidate(text)) {
+            RCLCPP_DEBUG(get_logger(), "Ignored post-playback tail echo: %s", text.c_str());
             return;
         }
         if (busy_.load() && !wake.empty() && remainder.empty()) {
@@ -371,6 +406,12 @@ private:
 
     void unlock(const char* reason) {
         if (!busy_.exchange(false)) return;
+        // Abort and discard any Vosk recognition buffer accumulated while TTS was playing,
+        // and briefly drain speaker/room tail reverb before starting the fresh follow-up epoch.
+        if (std::string(reason) == "playback_done") {
+            drain_until_ns_.store(now_ns() + 400'000'000LL);
+            recognition_epoch_.fetch_add(1);
+        }
         resume_tentative();
         task_done_seen_.store(false);
         pending_turn_id_.clear();
@@ -381,6 +422,11 @@ private:
             followup_deadline_ = std::chrono::steady_clock::now() +
                 std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                     std::chrono::duration<double>(followup_window_));
+        }
+        if (std::string(reason) == "playback_done" && playback_tail_cooldown_ > 0.0) {
+            playback_tail_until_ = std::chrono::steady_clock::now() +
+                std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                    std::chrono::duration<double>(playback_tail_cooldown_));
         }
         publish_state(muted_requested_.load() ? "muted" :
                       (followup_active_ ? "followup" : "idle"));
@@ -439,12 +485,16 @@ private:
     std::atomic<bool> muted_requested_{false};
     std::atomic<bool> capture_muted_{false};
     std::atomic<uint64_t> recognition_epoch_{0};
+    std::atomic<int64_t> drain_until_ns_{0};
     std::atomic<bool> tentative_pause_{false};
     std::atomic<int64_t> tentative_started_ns_{0};
     std::atomic<int64_t> barge_cooldown_until_ns_{0};
     std::mutex spoken_text_mutex_;
     std::string recent_tts_text_;
     double barge_in_timeout_ = 8.0;
+    bool barge_in_require_wake_word_ = true;
+    double playback_tail_cooldown_ = 1.2;
+    std::chrono::steady_clock::time_point playback_tail_until_{};
     int mic_device_index_ = -1;
     std::atomic<bool> busy_{false};
     std::atomic<bool> task_done_seen_{false};

@@ -223,6 +223,9 @@ int chinese_integer(const std::string& token) {
     int total = 0;
     int current = 0;
     bool any = false;
+    bool saw_hundred = false;
+    bool saw_ten = false;
+    bool saw_zero = false;
     for (size_t index = 0; index + 3 <= token.size(); index += 3) {
         const auto glyph = token.substr(index, 3);
         int digit = -1;
@@ -236,16 +239,19 @@ int chinese_integer(const std::string& token) {
         else if (glyph == "八") digit = 8;
         else if (glyph == "九") digit = 9;
         else if (glyph == "零" || glyph == "〇") {
+            saw_zero = true;
             any = true;
             continue;
         } else if (glyph == "十") {
             total += (current == 0 ? 1 : current) * 10;
             current = 0;
+            saw_ten = true;
             any = true;
             continue;
         } else if (glyph == "百") {
             total += (current == 0 ? 1 : current) * 100;
             current = 0;
+            saw_hundred = true;
             any = true;
             continue;
         } else {
@@ -255,6 +261,10 @@ int chinese_integer(const std::string& token) {
         any = true;
     }
     if (!any || token.size() % 3 != 0) return -1;
+    if (saw_hundred && !saw_ten && !saw_zero && current >= 1 && current <= 9) {
+        total += current * 10;
+        current = 0;
+    }
     return total + current;
 }
 
@@ -675,7 +685,10 @@ SanitizeResult sanitize_for_cloud(const std::string& text) {
             if (cursor == first) continue;
             const int systolic = chinese_integer(result.text.substr(first, cursor - first));
             if (systolic < 0) continue;
-            if (result.text.compare(cursor, 3, "比") == 0) {
+            if (result.text.compare(cursor, 6, "是比") == 0) {
+                cursor += 6;
+                while (cursor + 3 <= result.text.size() && pressure_numerals.find(result.text.substr(cursor, 3)) != std::string::npos) cursor += 3;
+            } else if (result.text.compare(cursor, 3, "比") == 0) {
                 cursor += 3;
                 while (cursor + 3 <= result.text.size() && pressure_numerals.find(result.text.substr(cursor, 3)) != std::string::npos) cursor += 3;
             }
@@ -926,6 +939,14 @@ void ContinuityStore::append_wal(const std::string& type, const Json::Value& pay
     event["seq"] = state_["vector"];
     event["payload"] = payload;
     state_["events"].append(event);
+    constexpr Json::ArrayIndex kMaxInMemoryEvents = 512;
+    if (state_["events"].size() > kMaxInMemoryEvents) {
+        Json::Value trimmed(Json::arrayValue);
+        for (Json::ArrayIndex idx = state_["events"].size() - kMaxInMemoryEvents; idx < state_["events"].size(); ++idx) {
+            trimmed.append(state_["events"][idx]);
+        }
+        state_["events"] = std::move(trimmed);
+    }
     Json::StreamWriterBuilder builder;
     builder["indentation"] = "";
     const auto line = Json::writeString(builder, event) + "\n";
@@ -961,6 +982,14 @@ void ContinuityStore::replay() {
             break;
         }
         state_["events"].append(event);
+    constexpr Json::ArrayIndex kMaxInMemoryEvents = 512;
+    if (state_["events"].size() > kMaxInMemoryEvents) {
+        Json::Value trimmed(Json::arrayValue);
+        for (Json::ArrayIndex idx = state_["events"].size() - kMaxInMemoryEvents; idx < state_["events"].size(); ++idx) {
+            trimmed.append(state_["events"][idx]);
+        }
+        state_["events"] = std::move(trimmed);
+    }
         state_["vector"] = event["seq"];
         const auto type = event["type"].asString();
         const auto& payload = event["payload"];
@@ -1014,13 +1043,35 @@ void ContinuityStore::replay() {
     if (state_.isMember("task")) write_generation_full(root_, state_["task"].get("partial", "").asString());
 }
 
-void ContinuityStore::snapshot() const {
-    const auto path = fs::path(root_) / "continuity_state.json";
-    const auto temp = fs::path(root_) / "continuity_state.json.tmp";
-    std::ofstream out(temp);
-    out << Json::writeString(Json::StreamWriterBuilder(), state_);
+void write_atomic_fsync(const fs::path& path, const std::string& data) {
+    const auto tmp = path.string() + ".tmp";
+#ifndef _WIN32
+    const int fd = ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return;
+    const auto wrote = ::write(fd, data.data(), data.size());
+    if (wrote == static_cast<ssize_t>(data.size())) {
+        ::fsync(fd);
+        ::close(fd);
+        std::error_code ec;
+        fs::rename(tmp, path, ec);
+    } else {
+        ::close(fd);
+        std::error_code ec;
+        fs::remove(tmp, ec);
+    }
+#else
+    std::ofstream out(tmp, std::ios::trunc);
+    out << data;
+    out.flush();
     out.close();
-    fs::rename(temp, path);
+    std::error_code ec;
+    fs::rename(tmp, path, ec);
+#endif
+}
+
+void ContinuityStore::snapshot() const {
+    write_atomic_fsync(fs::path(root_) / "continuity_state.json",
+                       Json::writeString(Json::StreamWriterBuilder(), state_));
 }
 
 std::string ContinuityStore::begin_task(const std::string& user_text, const std::string& intent,
@@ -1270,18 +1321,27 @@ void ContinuityStore::remember_placeholders(const Json::Value& mappings) {
     if (mappings.isArray()) {
         for (const auto& row : mappings) placeholders_.append(row);
     }
+    constexpr Json::ArrayIndex kMaxPlaceholders = 256;
+    if (placeholders_.size() > kMaxPlaceholders) {
+        Json::Value trimmed(Json::arrayValue);
+        for (Json::ArrayIndex idx = placeholders_.size() - kMaxPlaceholders; idx < placeholders_.size(); ++idx) {
+            trimmed.append(placeholders_[idx]);
+        }
+        placeholders_ = std::move(trimmed);
+    }
     Json::Value document;
     document["device_only"] = true;
     document["mappings"] = placeholders_;
-    std::ofstream output(fs::path(root_) / "placeholder_map.json", std::ios::trunc);
-    output << Json::writeString(Json::StreamWriterBuilder(), document) << "\n";
-    output.flush();
+    write_atomic_fsync(fs::path(root_) / "placeholder_map.json",
+                       Json::writeString(Json::StreamWriterBuilder(), document) + "\n");
 }
 
 std::string ContinuityStore::restore_placeholders(const std::string& text) const {
     std::lock_guard<std::mutex> lock(mutex_);
     std::string restored = text;
-    for (const auto& row : placeholders_) {
+    if (!placeholders_.isArray() || placeholders_.empty()) return restored;
+    for (int idx = static_cast<int>(placeholders_.size()) - 1; idx >= 0; --idx) {
+        const auto& row = placeholders_[idx];
         if (!row.isObject() || !row.get("restorable", false).asBool()) continue;
         const auto placeholder = row.get("placeholder", "").asString();
         const auto original = row.get("original", "").asString();

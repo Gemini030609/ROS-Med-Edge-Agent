@@ -25,6 +25,7 @@ HOST="${HOST:-127.0.0.1}"
 N_GPU_LAYERS="${N_GPU_LAYERS:-99}"
 CTX_SIZE="${CTX_SIZE:-2048}"
 BATCH_SIZE="${BATCH_SIZE:-128}"
+CACHE_RAM_MIB="${CACHE_RAM_MIB:-128}"
 PARALLEL="${PARALLEL:-1}"
 ENABLE_MMPROJ="${ENABLE_MMPROJ:-0}"
 MODEL_ROUTER="${MED_AGENT_MODEL_ROUTER:-auto}"
@@ -71,6 +72,33 @@ if [ ! -x "$BIN_PATH" ]; then
   exit 3
 fi
 
+# Stop any previous llama-server on this port FIRST so unified memory/VRAM is
+# completely freed before loading a new model (prevents Jetson Orin OOM).
+if pgrep -f "llama-server.*--port[ =]${PORT}" >/dev/null 2>&1; then
+  echo "检测到已有 llama-server 占用端口 $PORT，先释放显存/统一内存..."
+  pkill -f "llama-server.*--port[ =]${PORT}" || true
+  for _ in $(seq 1 20); do
+    if ! pgrep -f "llama-server.*--port[ =]${PORT}" >/dev/null 2>&1; then
+      break
+    fi
+    sleep 0.25
+  done
+fi
+
+# Unified-memory OOM guard on Jetson (CPU+GPU share 7.4GB RAM):
+# automatically tighten ctx/batch/gpu_layers when available memory is low.
+MEM_AVAIL_MB=$(awk '/MemAvailable:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 8192)
+echo "当前可用统一内存: ${MEM_AVAIL_MB} MB"
+if [ "$MEM_AVAIL_MB" -lt 3600 ]; then
+  echo "[OOM Guard] 可用内存偏紧 (${MEM_AVAIL_MB}MB < 3600MB)，自动收缩 ctx/batch 以防 OOM"
+  if [ "$CTX_SIZE" -gt 1024 ]; then CTX_SIZE=1024; fi
+  if [ "$BATCH_SIZE" -gt 64 ]; then BATCH_SIZE=64; fi
+fi
+if [ "$MEM_AVAIL_MB" -lt 2800 ]; then
+  echo "[OOM Guard] 可用内存紧张 (${MEM_AVAIL_MB}MB < 2800MB)，限制 GPU 卸载层数 <= 20"
+  if [ "$N_GPU_LAYERS" -gt 20 ]; then N_GPU_LAYERS=20; fi
+fi
+
 OUT_LOG="$LOGDIR/llama-server-$(date +%Y%m%d-%H%M%S).log"
 
 if [ "$MODEL_ROUTER" = 1 ]; then
@@ -91,8 +119,12 @@ else
     --n-gpu-layers "$N_GPU_LAYERS"
     --ctx-size "$CTX_SIZE"
     --batch-size "$BATCH_SIZE"
+    --ubatch-size "$BATCH_SIZE"
     --parallel "$PARALLEL"
     --threads "$LLAMA_THREADS"
+    --flash-attn on
+    --cache-reuse 256
+    --cache-ram "$CACHE_RAM_MIB"
   )
 fi
 
@@ -115,12 +147,12 @@ elif [ "$ENABLE_MMPROJ" = "1" ]; then
     CMD+=(--mmproj "$MMPROJ_FILE")
   else
     echo "ENABLE_MMPROJ=1 但未找到 mmproj，回退纯文本" >&2
-    CMD+=(--cache-type-k f8 --cache-type-v f8)
+    CMD+=(--cache-type-k q8_0 --cache-type-v q8_0)
   fi
 else
-  # 纯文本 Agent：FP8 KV cache，显著降低显存
-  echo "纯文本模式（省显存）。皮肤视觉请另开 ENABLE_MMPROJ=1 或云端多模态。"
-  CMD+=(--cache-type-k f8 --cache-type-v f8)
+  # 纯文本 Agent：Q8_0 KV cache + FlashAttn，显存减半且零额外显存占用
+  echo "纯文本模式（省显存 Q8_0 KV + FlashAttn + KV 复用）。皮肤视觉请另开 ENABLE_MMPROJ=1 或云端多模态。"
+  CMD+=(--cache-type-k q8_0 --cache-type-v q8_0)
 fi
 
 if [ "${1-}" = "--foreground" ]; then
@@ -135,15 +167,16 @@ else
     printf '%s\n' "$PID" > "$LLAMA_PID_FILE"
   fi
 
-  for i in $(seq 1 30); do
-    if command -v nc >/dev/null 2>&1; then
-      if nc -z -w2 "$HOST" "$PORT" >/dev/null 2>&1; then
-        echo "llama-server 已监听 $HOST:$PORT (pid=$PID)"
+  for i in $(seq 1 45); do
+    if command -v curl >/dev/null 2>&1; then
+      health_code=$(curl -sS --connect-timeout 2 -o /dev/null -w '%{http_code}' "http://$HOST:$PORT/health" 2>/dev/null || true)
+      if [ "$health_code" = "200" ]; then
+        echo "llama-server 已就绪 (/health=200, pid=$PID)"
         exit 0
       fi
-    else
-      if curl -sS --connect-timeout 2 "http://$HOST:$PORT/" >/dev/null 2>&1; then
-        echo "llama-server 已就绪 (pid=$PID)"
+    elif command -v nc >/dev/null 2>&1; then
+      if nc -z -w2 "$HOST" "$PORT" >/dev/null 2>&1; then
+        echo "llama-server 已监听 $HOST:$PORT (pid=$PID)"
         exit 0
       fi
     fi
